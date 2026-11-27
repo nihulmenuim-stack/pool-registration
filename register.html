@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<script>window.__PAGE__ = "reg"; window.__PAYRESULT__ = null; window.__API__ = "https://script.google.com/macros/s/AKfycbzSJHTsfTrcMw4ru_vnsXFI6EYdDemKv9fVdAIB7iAbHRdKt22VllRiYDV1uOwQpDDa/exec";</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>בריכת כפר האורנים – רישום מנויים</title>
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Secular+One&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Layout: a lane-line header band, then one working column (registration) or a tabbed admin desk */
+  --water:#0b6a84; --water-deep:#084c5f; --tile:#eef5f7; --paper:#ffffff; --ink:#13313b;
+  --muted:#5b7680; --line:#cfe0e5; --rope:#d2453a; --ok:#1d7a4c; --warn:#a86a00;
+  --ok-bg:#e3f3ea; --warn-bg:#fbf0d9; --bad-bg:#fbe5e3;
+  --display:"Secular One","Heebo",Arial,sans-serif; --body:"Heebo",Arial,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --water:#3fb1cf; --water-deep:#9fdbea; --tile:#0f1e23; --paper:#16292f; --ink:#e3f0f3;
+  --muted:#93acb4; --line:#2a454d; --rope:#ef7a70; --ok:#6fd39c; --warn:#e7b45a;
+  --ok-bg:#163527; --warn-bg:#3a2d12; --bad-bg:#3d1c19; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --water:#3fb1cf; --water-deep:#9fdbea; --tile:#0f1e23; --paper:#16292f; --ink:#e3f0f3;
+  --muted:#93acb4; --line:#2a454d; --rope:#ef7a70; --ok:#6fd39c; --warn:#e7b45a;
+  --ok-bg:#163527; --warn-bg:#3a2d12; --bad-bg:#3d1c19; color-scheme:dark;}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--tile);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+button,input,select,textarea{font:inherit;color:inherit}
+header.top{background:var(--water);color:#fff;padding:18px 16px 0}
+:root[data-theme="dark"] header.top{color:#06222b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) header.top{color:#06222b}}
+.top-in{max-width:1100px;margin:0 auto;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.top h1{font-family:var(--display);font-weight:400;font-size:clamp(28px,5vw,42px);margin:0;line-height:1.1;text-wrap:balance}
+.top .sub{opacity:.9;font-size:15px;margin:4px 0 14px}
+.lanes{height:10px;margin-top:6px;background:repeating-linear-gradient(90deg,var(--rope) 0 18px,#fff 18px 36px,var(--water-deep) 36px 54px,#fff 54px 72px)}
+.top-actions{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.top-actions button{background:transparent;border:1px solid currentColor;color:inherit;border-radius:8px;padding:6px 12px;cursor:pointer}
+.top-actions button[aria-pressed="true"]{background:rgba(255,255,255,.2)}
+main{max-width:1100px;margin:0 auto;padding:20px 16px 60px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:20px}
+.narrow{max-width:760px;margin:0 auto}
+h2{font-family:var(--display);font-weight:400;font-size:24px;margin:0 0 6px;text-wrap:balance}
+h3{font-size:17px;margin:18px 0 8px}
+.muted{color:var(--muted)} .small{font-size:14px}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px;padding:0;list-style:none}
+.steps li{font-size:13px;padding:4px 10px;border-radius:999px;background:var(--tile);color:var(--muted);border:1px solid var(--line)}
+.steps li.on{background:var(--water);color:#fff;border-color:var(--water)}
+.steps li.done{color:var(--ok);border-color:var(--ok)}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.choice{display:block;border:2px solid var(--line);border-radius:12px;padding:14px;cursor:pointer;background:var(--paper);text-align:right}
+.choice:hover{border-color:var(--water)}
+.choice.sel{border-color:var(--water);box-shadow:0 0 0 3px color-mix(in srgb,var(--water) 20%,transparent)}
+.choice b{display:block;font-size:17px}
+.choice .price{font-variant-numeric:tabular-nums;font-size:20px;color:var(--water);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px 14px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted)}
+label.f span.req::after{content:" *";color:var(--rope)}
+input[type=text],input[type=tel],input[type=email],input[type=date],input[type=number],input[type=password],select,textarea{
+  background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:9px 10px;color:var(--ink);font-size:16px;width:100%}
+input:focus,select:focus,textarea:focus,button:focus-visible,.choice:focus-visible{outline:3px solid color-mix(in srgb,var(--water) 45%,transparent);outline-offset:1px}
+input.err{border-color:var(--rope);background:var(--bad-bg)}
+.fieldnote{font-size:12px;color:var(--rope);min-height:0}
+.btn{background:var(--water);color:#fff;border:0;border-radius:8px;padding:10px 18px;cursor:pointer;font-weight:500}
+:root[data-theme="dark"] .btn{color:#06222b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn{color:#06222b}}
+.btn.ghost{background:transparent;color:var(--water);border:1px solid var(--water)}
+.btn.danger{background:var(--rope)}
+.btn.sm{padding:5px 10px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.spread{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:20px}
+.member{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px;background:var(--tile)}
+.member .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-weight:700}
+.age{font-variant-numeric:tabular-nums;color:var(--water);font-weight:700}
+.upload{border:2px dashed var(--line);border-radius:10px;padding:14px;background:var(--tile)}
+.upload.has{border-style:solid;border-color:var(--ok);background:var(--ok-bg)}
+.notice{border-radius:10px;padding:12px 14px;font-size:14px;margin:12px 0}
+.notice.info{background:var(--tile);border:1px solid var(--line)}
+.notice.warn{background:var(--warn-bg);border:1px solid var(--warn)}
+.notice.ok{background:var(--ok-bg);border:1px solid var(--ok)}
+.notice.bad{background:var(--bad-bg);border:1px solid var(--rope)}
+.sumtable{width:100%;border-collapse:collapse;font-size:15px}
+.sumtable td{padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+.sumtable td:first-child{color:var(--muted);width:38%}
+.total{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--water)}
+.pay{border:2px solid var(--water);border-radius:12px;padding:18px;background:var(--paper)}
+.pay .gw{font-size:13px;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:12px}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:2px solid var(--line);margin-bottom:16px}
+.tabs button{background:none;border:0;padding:10px 14px;cursor:pointer;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-2px;font-weight:500}
+.tabs button[aria-selected="true"]{color:var(--water);border-color:var(--water)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:16px}
+.tile{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px}
+.tile .n{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--water)}
+.tile .l{font-size:13px;color:var(--muted)}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
+table.data{width:100%;border-collapse:collapse;font-size:14px;min-width:760px}
+table.data th{background:var(--tile);text-align:right;padding:8px;font-weight:500;color:var(--muted);border-bottom:1px solid var(--line);white-space:nowrap}
+table.data td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+table.data td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+table.data tr.click{cursor:pointer} table.data tr.click:hover td{background:var(--tile)}
+.pill{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:500;white-space:nowrap}
+.pill.ok{background:var(--ok-bg);color:var(--ok)} .pill.warn{background:var(--warn-bg);color:var(--warn)}
+.pill.bad{background:var(--bad-bg);color:var(--rope)} .pill.info{background:var(--tile);color:var(--muted);border:1px solid var(--line)}
+.modal-bg{position:fixed;inset:0;background:rgba(5,25,32,.55);display:flex;align-items:flex-start;justify-content:center;padding:24px 12px;overflow:auto;z-index:20}
+.modal{background:var(--paper);border-radius:12px;max-width:780px;width:100%;padding:20px;border:1px solid var(--line)}
+.receipt{border:1px solid var(--line);border-radius:10px;padding:20px;background:#fff;color:#13313b}
+.receipt h4{font-family:var(--display);font-weight:400;font-size:22px;margin:0}
+.receipt .rno{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+.receipt table{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}
+.receipt td,.receipt th{border-bottom:1px solid #dbe6ea;padding:6px 4px;text-align:right}
+.stamp{display:inline-block;border:2px solid #d2453a;color:#d2453a;border-radius:6px;padding:2px 8px;font-size:12px;font-weight:700;transform:rotate(-2deg)}
+.docs{display:flex;gap:10px;flex-wrap:wrap}
+.docs a,.docs .doc{display:block;border:1px solid var(--line);border-radius:8px;padding:6px;max-width:220px;text-decoration:none;color:var(--ink)}
+.docs img{max-width:200px;max-height:150px;display:block;border-radius:4px}
+.plans-edit input{min-width:70px}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:8px;z-index:30;font-size:14px}
+.hidden{display:none!important}
+@media (prefers-reduced-motion:no-preference){.choice,.btn{transition:border-color .15s,box-shadow .15s,opacity .15s}}
+@media (max-width:420px){.card{padding:14px}.nav{flex-direction:column-reverse}.nav .btn{width:100%}}
+
+.subtabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+.subtabs button{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:5px 12px;cursor:pointer;color:var(--muted);font-size:14px}
+.subtabs button[aria-selected="true"]{background:var(--water);border-color:var(--water);color:#fff}
+table.edit{width:100%;border-collapse:collapse;font-size:14px}
+table.edit th{background:var(--tile);text-align:right;padding:7px 6px;font-weight:500;color:var(--muted);border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;top:0}
+table.edit td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.edit input[type=text],table.edit input[type=number],table.edit select{padding:6px 7px;font-size:14px}
+table.edit input[type=number]{width:96px;font-variant-numeric:tabular-nums}
+table.edit td.c{text-align:center}
+table.edit tr.dirty td{background:color-mix(in srgb,var(--warn-bg) 60%,transparent)}
+.perm-head{writing-mode:horizontal-tb;font-size:12px;line-height:1.2;white-space:normal!important;min-width:64px;text-align:center!important}
+details.plans-pick summary{cursor:pointer;font-size:13px;color:var(--water)}
+details.plans-pick .pp{display:grid;grid-template-columns:repeat(2,minmax(110px,1fr));gap:2px 10px;padding:6px 0;font-size:13px}
+.savebar{position:sticky;bottom:0;background:var(--paper);border-top:1px solid var(--line);padding:10px 0;margin-top:12px;display:flex;gap:10px;justify-content:flex-end;align-items:center}
+.local-note{max-width:1100px;margin:0 auto;padding:0 16px 24px;font-size:12px;color:var(--muted)}
+@media print{header.top,.local-note,#app{display:none}}
+
+.row > select{width:auto}
+table.edit select[data-f="preset"]{min-width:130px}
+
+.top-actions button#goBack{border-style:dashed}
+.top-actions button:disabled{opacity:.45;cursor:default}
+
+.docs button.doc{display:block;border:1px solid var(--line);border-radius:8px;padding:6px;background:var(--paper);cursor:zoom-in;text-align:center;color:var(--ink);font:inherit}
+.docs button.doc:hover{border-color:var(--water)}
+.docs button.doc img{max-width:220px;max-height:170px;display:block;border-radius:4px;margin:0 auto 4px}
+.pdfthumb{display:flex;align-items:center;justify-content:center;width:120px;height:150px;margin:0 auto 4px;border-radius:4px;background:var(--tile);color:var(--rope);font-weight:700;font-size:22px;border:1px solid var(--line)}
+.viewer{position:fixed;inset:0;z-index:50;background:rgba(5,20,26,.92);display:flex;flex-direction:column}
+.viewer-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;background:var(--paper);color:var(--ink);flex-wrap:wrap}
+.viewer-stage{flex:1;overflow:auto;display:flex;align-items:flex-start;justify-content:center;padding:16px}
+.viewer-stage img{display:block;background:#fff;border-radius:4px;transition:transform .2s}
+.viewer-stage img.fit{max-width:100%;max-height:calc(100vh - 110px);margin:auto}
+.viewer-stage iframe{width:100%;height:100%;min-height:calc(100vh - 100px);border:0;background:#fff;border-radius:4px}
+body:not(.mode-admin) #goAdmin{display:none}
+.paper{background:#fff;color:#13313b;max-width:720px;width:100%;margin:0 auto;padding:28px;border-radius:6px;box-shadow:0 4px 24px rgba(0,0,0,.35)}
+.paper .receipt{border:0;padding:0}
+.viewer-note{background:var(--paper);color:var(--ink);padding:8px 14px;text-align:center}
+@media print{
+  body.printing-receipt > *:not(.receipt-preview){display:none!important}
+  html,body.printing-receipt{background:#fff!important}
+  .receipt-preview{position:static!important;background:#fff!important;display:block!important}
+  .receipt-preview .viewer-bar,.receipt-preview .viewer-note{display:none!important}
+  .receipt-preview .viewer-stage{padding:0!important;overflow:visible!important;display:block!important}
+  .paper{box-shadow:none;max-width:none;padding:0}
+}
+
+.report h4{font-family:var(--display);font-weight:400;font-size:22px;margin:0}
+.report h5{font-size:15px;margin:18px 0 6px}
+.report table.rep{width:100%;border-collapse:collapse;font-size:14px}
+.report table.rep th{background:#eef5f7;text-align:right;padding:6px;border-bottom:1px solid #cfe0e5;font-weight:500}
+.report table.rep td{padding:6px;border-bottom:1px solid #dbe6ea}
+.report table.rep td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.report tr.sub td{background:#f6fafb}
+.report tr.tot td{border-top:2px solid #13313b;font-weight:700}
+.report table.rep-sum{width:100%;border-collapse:separate;border-spacing:6px;margin:12px -6px 0}
+.report table.rep-sum td{border:1px solid #cfe0e5;border-radius:8px;padding:10px;text-align:center;width:20%}
+.report .rep-sum .n{font-size:20px;font-weight:700;color:#0b6a84;font-variant-numeric:tabular-nums}
+.report .rep-sum .l{font-size:12px;color:#5b7680}
+.rep-ctl label{display:flex;gap:4px;align-items:center}.rep-ctl input{padding:4px 6px;font-size:13px;width:auto}
+@media print{.report table.rep-sum td{border-color:#999}}
+.pwrow{display:flex;gap:6px;align-items:center}.pwrow input{flex:1;min-width:0}
+#goAdmin{display:none}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div><h1>בריכת כפר האורנים</h1><div class="sub" id="seasonLine">רישום מנויים</div></div>
+    <div class="top-actions"><button id="goBack" disabled title="חזרה למסך הקודם (Alt + →)">→ חזרה</button><button id="goReg" aria-pressed="true">הרשמה למנוי</button><button id="goAdmin" aria-pressed="false">ניהול</button></div>
+  </div>
+  <div class="lanes" aria-hidden="true"></div>
+</header>
+<main id="app"><div class="card narrow"><p class="muted">טוען את המערכת…</p></div></main>
+<div class="local-note">בריכת כפר האורנים · רישום מנויים · גרסה 0.6</div>
+<div id="modalRoot"></div>
+<script>
+"use strict";
+/* =====================================================================
+   בריכת כפר האורנים – מערכת רישום מנויים (גרסה מקוונת)
+   הדף רץ כאפליקציית אינטרנט של Google Apps Script. הנתונים נשמרים בגוגל שיטס ובגוגל דרייב.
+   ===================================================================== */
+const APP_VERSION = "0.6";
+
+/* ============ server calls ============ */
+const PUBLIC_ACTIONS = { api_public: "public", api_register: "register", api_payStart: "payStart" };
+function call(fn, ...args) {
+  const action = PUBLIC_ACTIONS[fn];
+  if (!action) return Promise.reject(new Error("הפעולה זמינה רק במערכת הניהול."));
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 120000);
+  return fetch(window.__API__, { method: "POST", body: JSON.stringify({ action, args }), signal: ctl.signal, redirect: "follow" })
+    .then(r => { if (!r.ok) throw new Error("השרת לא הגיב כראוי (" + r.status + "). נסו שוב בעוד רגע."); return r.json(); })
+    .then(j => { if (!j || !j.ok) throw new Error((j && j.error) || "הפעולה נכשלה. נסו שוב."); return j.data; })
+    .catch(e => { throw new Error(e.name === "AbortError" ? "השליחה נמשכה זמן רב מדי. בדקו את החיבור לאינטרנט ולחצו שוב."
+      : /Failed to fetch|Load failed|NetworkError/i.test(e.message) ? "אין חיבור לשרת. בדקו את החיבור לאינטרנט ולחצו שוב." : e.message); })
+    .finally(() => clearTimeout(timer));
+}
+const ACCEPT_FILES = "image/" + "*,application/pdf";
+const errMsg = e => { const m = (e && (e.message || e)) || ""; return String(m).replace(/^Exception:\s{0,}/, "") || "הפעולה נכשלה. נסו שוב."; };
+async function adminCall(fn, ...args) {
+  try { return await call(fn, S.token, ...args); }
+  catch (e) { if (/AUTH/.test(errMsg(e))) { S.token = null; S.admin = null; ss("poolTok", null); toast("פג תוקף הכניסה. היכנס שוב."); render(); throw new Error("נדרשת כניסה מחדש"); } throw new Error(errMsg(e)); }
+}
+async function refreshAll(rerender = true) {
+  const d = await adminCall("api_all");
+  S.settings = d.settings; S.admins = d.admins; S.members = d.members; S.receipts = d.receipts; S.links = d.links;
+  S.admin = { id: d.me, name: (d.admins.find(a => a.id === d.me) || {}).name || "" };
+  S.onlinePayAdmin = !!d.onlinePay; S.backupAt = d.backupAt;
+  S.lastSync = Date.now();
+  if (rerender && S.view === "admin") renderAdminBody();
+  return d;
+}
+
+/* ============ constants ============ */
+const PERMS = [
+  ["desk", "רישום בקופה"], ["members", "צפייה במנויים"], ["approve", "אישור מסמכים"],
+  ["editMember", "עריכה וביטול מנוי"], ["receipts", "קבלות"], ["reports", "דוחות וייצוא"],
+  ["prices", "מחירון וסוגי מנוי"], ["backup", "קישורים ונתונים"]
+];
+const ROLE_PRESETS = {
+  super: { label: "מנהל ראשי", perms: PERMS.map(p => p[0]) },
+  manager: { label: "מנהל", perms: ["desk", "members", "approve", "editMember", "receipts", "reports"] },
+  cashier: { label: "קופאי", perms: ["desk", "members"] },
+  viewer: { label: "צפייה בלבד", perms: ["members", "reports"] },
+  custom: { label: "מותאם אישית", perms: null }
+};
+const STATUS = {
+  paid: ["שולם", "ok"], paid_pending: ["שולם · ממתין לאימות מסמך", "warn"],
+  pending_payment: ["ממתין לתשלום", "warn"], pending_approval: ["ממתין לאישור", "warn"], approved: ["אושר · ללא תשלום", "ok"],
+  desk_cash: ["שולם בקופה · מזומן", "ok"], desk_card: ["שולם בקופה · אשראי", "ok"],
+  rejected: ["נדחה", "bad"], cancelled: ["בוטל", "bad"]
+};
+const PAY_METHOD = { online_card: "אשראי באתר", desk_cash: "מזומן", desk_card: "אשראי במסוף", pay_link: "קישור לתשלום", transfer: "העברה בנקאית", free: "ללא תשלום" };
+function defaultSettings() {
+  const plans = [
+    { id: "p1", name: "בודד", adults: 1, extra: 0 }, { id: "p2", name: "זוגי", adults: 2, extra: 0 },
+    ...[1, 2, 3, 4, 5, 6].map(n => ({ id: "c" + n, name: `זוג + ${n}`, adults: 2, extra: n })),
+    ...[1, 2, 3, 4, 5, 6].map(n => ({ id: "h" + n, name: `הורה יחיד + ${n}`, adults: 1, extra: n }))
+  ].map(p => ({ ...p, active: true, prices: {} }));
+  const categories = [
+    { id: "share", name: "בעל/ת מניה", desc: "מחירון לבעלי מניות בכפר האורנים", priceMode: "table", builtin: true },
+    { id: "non", name: "לא בעל/ת מניה", desc: "תושבים ואורחים שאינם בעלי מניה", priceMode: "table", builtin: true }
+  ].map(c => ({ docRequired: false, docLabel: "", approval: false, plans: [], active: true, discountFrom: "", discountPct: 0, ...c }));
+  return { season: "עונת 2027", regOpen: true, closedMsg: "", requireSefach: true, payMode: "test", receiptStart: 1001,
+    deskReceipt: false, orgName: "עמותת ועד מקומי כפר האורנים", orgDetails: "", receiptFooter: "",
+    terms: "אני מצהיר/ה שהפרטים נכונים ומתחייב/ת לשמור על תקנון הבריכה.", relaxValidation: true, soldierEnabled: true, maxSoldiers: 3, migr1: true, migr2: true, plans, categories };
+}
+
+/* ============ state ============ */
+const S = { token: null, links: {}, hasAdmins: true, mode: "reg", lastSync: 0, ready: false, settings: null, admins: [], members: [], receipts: [], view: "reg", admin: null,
+  adminTab: "dash", sysTab: "prices", reg: null, regDone: null, filters: { q: "", status: "all", type: "all" } };
+
+/* ============ helpers ============ */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const ils = n => "₪" + Number(n || 0).toLocaleString("he-IL", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+const fmtDate = iso => { if (!iso) return ""; const d = new Date(iso); return d.toLocaleDateString("he-IL") + " " + d.toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit" }); };
+const fmtDay = ymd => ymd ? ymd.split("-").reverse().join("/") : "";
+function uid() { return Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); }
+function toast(msg) { const t = document.createElement("div"); t.className = "toast"; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 3200); }
+function ageFrom(dob) { if (!dob) return null; const b = new Date(dob), n = new Date(); if (isNaN(b)) return null; let a = n.getFullYear() - b.getFullYear(); const m = n.getMonth() - b.getMonth(); if (m < 0 || (m === 0 && n.getDate() < b.getDate())) a--; return a; }
+function validIsraeliId(id) { id = String(id || "").trim(); if (!/^\d{5,9}$/.test(id)) return false; id = id.padStart(9, "0"); let s = 0; for (let i = 0; i < 9; i++) { let d = Number(id[i]) * ((i % 2) + 1); if (d > 9) d -= 9; s += d; } return s % 10 === 0; }
+const soldiersOn = () => !!S.settings && S.settings.soldierEnabled !== false;
+const relaxed = () => !!S.settings && S.settings.relaxValidation !== false;
+const validPhone = p => /^05\d-?\d{7}$/.test(String(p || "").replace(/\s/g, ""));
+async function sha256(t) { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join(""); }
+function ss(k, v) { try { if (v === undefined) return JSON.parse(sessionStorage.getItem(k) || "null"); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
+const planById = id => (S.settings?.plans || []).find(p => p.id === id);
+const catById = id => (S.settings?.categories || []).find(c => c.id === id);
+const catName = id => catById(id)?.name || id || "";
+function priceFor(plan, cat, depth = 0) {
+  if (!plan || !cat) return 0;
+  if (cat.priceMode === "free") return 0;
+  if (cat.priceMode === "discount") { const base = catById(cat.discountFrom); if (!base || base.id === cat.id || depth > 2) return 0;
+    return Math.round(priceFor(plan, base, depth + 1) * (1 - (Number(cat.discountPct) || 0) / 100)); }
+  return Number(plan.prices?.[cat.id]) || 0;
+}
+function plansForCat(cat) {
+  const all = (S.settings?.plans || []).filter(p => p.active);
+  const allowed = cat.plans && cat.plans.length ? all.filter(p => cat.plans.includes(p.id)) : all;
+  return cat.priceMode === "free" ? allowed : allowed.filter(p => priceFor(p, cat) > 0);
+}
+function adminName(id) { if (!id) return "רישום עצמי"; const a = S.admins.find(x => x.id === id); return a ? a.name : "מנהל (נמחק)"; }
+function can(perm) { const a = S.admin && S.admins.find(x => x.id === S.admin.id); if (!a || a.active === false) return false; return a.role === "super" || (a.perms || []).includes(perm); }
+const isSuper = () => { const a = S.admin && S.admins.find(x => x.id === S.admin.id); return !!a && a.role === "super" && a.active !== false; };
+function saveFile(filename, data, mime) {
+  const blob = data instanceof Blob ? data : new Blob([data], { type: mime || "text/plain;charset=utf-8" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = filename; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+}
+const fileCache = new Map();
+async function fetchFile(fileId) {
+  if (!fileCache.has(fileId)) fileCache.set(fileId, adminCall("api_file", fileId).then(f => {
+    const bin = atob(f.b64), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    return { ...f, objUrl: URL.createObjectURL(new Blob([u8], { type: f.mime })) }; }).catch(e => { fileCache.delete(fileId); throw e; }));
+  return fileCache.get(fileId);
+}
+async function hydrateFiles(root = document) {
+  for (const el of $$("img[data-file]", root)) {
+    try { const f = await fetchFile(el.dataset.file); el.src = f.objUrl; }
+    catch (e) { el.replaceWith(Object.assign(document.createElement("span"), { className: "small muted", textContent: "לא ניתן לטעון את הקובץ" })); }
+  }
+}
+
+/* ============ boot ============ */
+function pageMode() {
+  if (window.__PAGE__ === "admin" || window.__PAGE__ === "reg") return Promise.resolve(window.__PAGE__);
+  return new Promise(res => { setTimeout(() => res("reg"), 2500); try { google.script.url.getLocation(loc => res((loc.parameter && loc.parameter.page) === "admin" ? "admin" : "reg")); } catch (e) { res("reg"); } });
+}
+function showBootError(msg) { const a = document.getElementById("app"); if (a && !S.ready) a.innerHTML = `<div class="card narrow"><h2>שגיאה בטעינת המערכת</h2><p class="small">${esc(msg)}</p><p class="muted small">רעננו את הדף. אם זה חוזר, שלחו צילום מסך של ההודעה.</p></div>`; }
+window.addEventListener("error", e => showBootError(e.message || "שגיאה"));
+window.addEventListener("unhandledrejection", e => showBootError(errMsg(e.reason)));
+async function boot() {
+  S.mode = await pageMode(); S.view = S.mode;
+  document.body.classList.toggle("mode-admin", S.mode === "admin");
+  try { const p = await call("api_public"); S.settings = p.settings; S.hasAdmins = p.hasAdmins; S.links = { url: p.url }; S.onlinePay = !!p.onlinePay; }
+  catch (e) { $("#app").innerHTML = `<div class="card narrow"><h2>המערכת לא זמינה כרגע</h2><p>${esc(errMsg(e))}</p><p class="muted">נסו לרענן את הדף בעוד כמה דקות.</p></div>`; return; }
+  if (window.__PAYRESULT__ && S.mode === "reg") { S.ready = true; updateHeader(); renderPayResult(window.__PAYRESULT__); return; }
+  if (S.mode === "admin") { S.token = ss("poolTok"); if (S.token) { try { await refreshAll(false); } catch (e) { S.token = null; } } }
+  S.ready = true; render();
+  setInterval(() => { if (S.view === "admin" && S.token && !document.hidden && !$("#modalRoot").innerHTML && !$(".viewer") && !["system", "desk"].includes(S.adminTab) && !(document.activeElement && /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))) refreshAll().catch(() => {}); }, 45000);
+}
+
+/* ============ back navigation (one screen back) ============ */
+const NAV = { stack: [], idx: 0, restoring: false };
+function navSnap() {
+  return { view: S.view, adminTab: S.view === "admin" ? S.adminTab : null, sysTab: S.view === "admin" && S.adminTab === "system" ? S.sysTab : null,
+    step: (S.view === "reg" || S.adminTab === "desk") && S.reg ? S.reg.step : 0, done: S.view === "reg" ? !!S.regDone : false };
+}
+function navRecord() {
+  if (NAV.restoring || !S.ready) return;
+  const cur = navSnap(), top = NAV.stack[NAV.idx];
+  if (top && JSON.stringify(top) === JSON.stringify(cur)) return updateBackBtn();
+  if (!top) { NAV.stack = [cur]; NAV.idx = 0; return updateBackBtn(); }
+  NAV.stack.length = NAV.idx + 1; NAV.stack.push(cur); NAV.idx++;
+  updateBackBtn();
+}
+function updateBackBtn() { const b = $("#goBack"); if (b) b.disabled = NAV.idx === 0 && !$("#modalRoot").innerHTML; }
+function navRestore(i) {
+  const t = NAV.stack[i]; if (!t) return;
+  NAV.restoring = true;
+  try {
+    closeModal();
+    if (S.reg && $("#stepBody")) collect(S.reg);
+    if (S.regDone && !t.done) { S.regDone = null; S.reg = null; }
+    S.view = t.view; if (t.adminTab) S.adminTab = t.adminTab; if (t.sysTab) S.sysTab = t.sysTab;
+    if (S.reg && (t.view === "reg") === !S.reg.byAdmin) S.reg.step = Math.min(t.step, S.reg.step);
+    else if (t.view === "admin" && t.adminTab === "desk" && (!S.reg || !S.reg.byAdmin)) S.reg = newDraft(true);
+    const dh = $("#deskHost"); if (dh) dh.remove();
+    render(); window.scrollTo(0, 0);
+  } finally { NAV.restoring = false; }
+  NAV.idx = i; NAV.stack.length = i + 1; updateBackBtn();
+}
+function goBack() {
+  if ($("#modalRoot").innerHTML) { closeModal(); updateBackBtn(); return; }
+  if ($(".viewer")) { $(".viewer").remove(); return; }
+  if (NAV.idx > 0) guardLeave(() => navRestore(NAV.idx - 1));
+}
+document.addEventListener("keydown", e => { if (e.altKey && e.key === "ArrowRight") { e.preventDefault(); goBack(); } });
+$("#goBack").onclick = goBack;
+
+function adminsDirty() { return !!(document.querySelector("#saveA") && document.querySelector("tr.dirty[data-aid]")); }
+function guardLeave(go) {
+  if (!adminsDirty()) return go();
+  openModal(`<h2>יש שינויים שלא נשמרו</h2><p>שינית הרשאות של מנהלים ועוד לא שמרת אותן.</p>
+    <div class="row" style="margin-top:12px"><button class="btn" id="gSave">שמירה והמשך</button><button class="btn ghost" id="gDrop">המשך בלי לשמור</button><button class="btn ghost" id="gStay">חזרה לטבלה</button></div>`, () => {
+    $("#gStay").onclick = closeModal;
+    $("#gDrop").onclick = () => { closeModal(); go(); };
+    $("#gSave").onclick = async () => { closeModal(); const ok = S.saveAdmins ? await S.saveAdmins() : false; if (ok) go(); };
+  });
+}
+window.addEventListener("beforeunload", e => { if (adminsDirty()) { e.preventDefault(); e.returnValue = ""; } });
+
+/* ============ top nav ============ */
+$("#goReg").onclick = () => guardLeave(() => { S.view = "reg"; S.regDone = null; render(); });
+$("#goAdmin").onclick = () => guardLeave(() => { S.view = "admin"; render(); });
+function updateHeader() {
+  $("#goReg").setAttribute("aria-pressed", S.view === "reg");
+  $("#goAdmin").setAttribute("aria-pressed", S.view === "admin");
+  const season = S.settings?.season; $("#seasonLine").textContent = season ? `רישום מנויים · ${season}` : "רישום מנויים";
+}
+function render() { if (!S.ready) return; updateHeader(); if (S.mode === "reg") S.view = "reg"; if (S.view === "admin") renderAdmin(); else renderReg(); navRecord(); }
+
+/* ============ REGISTRATION ============ */
+function newDraft(byAdmin) {
+  return { step: 0, byAdmin: !!byAdmin, catId: null, planId: null,
+    primary: { first: "", last: "", id: "", dob: "", phone: "", email: "" }, spouse: { first: "", last: "", id: "", dob: "", phone: "" },
+    extras: [], soldiers: [], address: { street: "", house: "", city: "כפר האורנים", zip: "" }, docs: { sefach: null, cat: null },
+    agree: false, deskPay: { method: "desk_cash", receipt: "", note: "", amount: null } };
+}
+function regSteps(d) {
+  const cat = catById(d.catId), plan = planById(d.planId);
+  const steps = ["סוג חבר"];
+  if (!cat || plansForCat(cat).length !== 1) steps.push("בחירת מנוי");
+  steps.push("פרטים אישיים");
+  if (!plan || plan.extra > 0 || soldiersOn()) steps.push("בני משפחה");
+  if (!cat || cat.docRequired || !plan || plan.extra > 0) steps.push("מסמכים");
+  steps.push("סיכום");
+  return steps;
+}
+const stepKey = d => regSteps(d)[d.step];
+
+function renderReg(container) {
+  const host = container || $("#app");
+  const st = S.settings;
+  if (!container && S.regDone) { host.innerHTML = S.regDone; bindDone(host); return; }
+  if (!st) { host.innerHTML = `<div class="card narrow"><h2>הרישום עוד לא נפתח</h2><p>המערכת בהקמה. נסו שוב בקרוב.</p></div>`; return; }
+  if (st.regOpen === false && !container) { host.innerHTML = `<div class="card narrow"><h2>הרישום לעונה סגור כרגע</h2><p>${esc(st.closedMsg || "לפרטים פנו למזכירות הבריכה.")}</p></div>`; return; }
+  if (!S.reg || (!!container) !== S.reg.byAdmin) S.reg = newDraft(!!container);
+  const d = S.reg, steps = regSteps(d), key = stepKey(d);
+  const body = { "סוג חבר": stepType, "בחירת מנוי": stepPlan, "פרטים אישיים": stepPersonal, "בני משפחה": stepFamily, "מסמכים": stepDocs, "סיכום": stepSummary }[key](d);
+  host.innerHTML = `<div class="card ${container ? "" : "narrow"}">
+    ${relaxed() ? `<div class="notice warn">מצב בדיקה: בדיקת תקינות של מספרי ת"ז וטלפון כבויה.</div>` : ""}
+    ${d.byAdmin ? `<div class="notice info">רישום בקופה על ידי <b>${esc(S.admin?.name)}</b>. הרישום יישמר עם שמך.</div>` : ""}
+    <ol class="steps">${steps.map((s, i) => `<li class="${i === d.step ? "on" : i < d.step ? "done" : ""}">${i + 1}. ${s}</li>`).join("")}</ol>
+    <div id="stepBody">${body}</div>
+    <div class="nav"><button class="btn ghost" id="back" ${d.step === 0 ? "disabled" : ""}>הקודם</button>
+      ${key === "סיכום" ? "" : `<button class="btn" id="next">המשך</button>`}</div></div>`;
+  bindStep(d, host);
+}
+function stepType(d) {
+  const cats = (S.settings.categories || []).filter(c => c.active && plansForCat(c).length);
+  return `<h2>${d.byAdmin ? "סוג החבר" : "האם אתה בעל מניה?"}</h2><p class="muted">הבחירה קובעת את המחירון שיוצג.</p>
+  <div class="choices" role="radiogroup">${cats.map(c => `<button type="button" class="choice ${d.catId === c.id ? "sel" : ""}" data-cat="${c.id}" role="radio" aria-checked="${d.catId === c.id}">
+    <b>${esc(c.name)}</b><span class="muted small">${esc(c.desc || "")}${c.docRequired ? ` · נדרש ${esc(c.docLabel)}` : ""}</span></button>`).join("")}</div>
+  ${cats.length ? "" : `<p class="notice warn">עוד אין מחירים במחירון, ולכן אין מנויים פתוחים לרישום.</p>`}
+  <div class="fieldnote" id="err"></div>`;
+}
+function stepPlan(d) {
+  const cat = catById(d.catId), plans = plansForCat(cat);
+  return `<h2>איזה מנוי לרכוש?</h2><p class="muted">מחירון ${esc(cat.name)}${S.settings.season ? ` · ${esc(S.settings.season)}` : ""}</p>
+  <div class="choices">${plans.map(p => `<button type="button" class="choice ${d.planId === p.id ? "sel" : ""}" data-plan="${p.id}">
+    <b>${esc(p.name)}</b><span class="muted small">${p.adults === 1 ? "מבוגר אחד" : "שני מבוגרים"}${p.extra === 1 ? " ועוד בן משפחה אחד" : p.extra ? ` ועוד ${p.extra} בני משפחה` : ""}</span>
+    <div class="price">${ils(priceFor(p, cat))}</div></button>`).join("")}</div><div class="fieldnote" id="err"></div>`;
+}
+function personFields(prefix, p, opts = {}) {
+  return `<div class="grid">
+    <label class="f"><span class="req">שם פרטי</span><input type="text" id="${prefix}first" value="${esc(p.first)}"></label>
+    <label class="f"><span class="req">שם משפחה</span><input type="text" id="${prefix}last" value="${esc(p.last)}"></label>
+    <label class="f"><span class="req">מספר תעודת זהות</span><input type="text" inputmode="numeric" id="${prefix}id" value="${esc(p.id)}" maxlength="9"></label>
+    <label class="f"><span class="req">תאריך לידה</span><input type="date" id="${prefix}dob" value="${esc(p.dob)}"></label>
+    ${opts.phone ? `<label class="f"><span class="${opts.phoneReq ? "req" : ""}">טלפון נייד</span><input type="tel" id="${prefix}phone" value="${esc(p.phone)}" placeholder="05X-XXXXXXX"></label>` : ""}
+    ${opts.email ? `<label class="f"><span>דוא"ל</span><input type="email" id="${prefix}email" value="${esc(p.email)}"></label>` : ""}</div>`;
+}
+function stepPersonal(d) {
+  const plan = planById(d.planId);
+  return `<h2>פרטי בעל/ת המנוי</h2>${personFields("p_", d.primary, { phone: true, phoneReq: true, email: true })}
+  <h3>כתובת מלאה</h3><div class="grid">
+    <label class="f"><span class="req">רחוב</span><input type="text" id="a_street" value="${esc(d.address.street)}"></label>
+    <label class="f"><span class="req">מספר בית</span><input type="text" id="a_house" value="${esc(d.address.house)}"></label>
+    <label class="f"><span class="req">יישוב</span><input type="text" id="a_city" value="${esc(d.address.city)}"></label>
+    <label class="f"><span>מיקוד</span><input type="text" inputmode="numeric" id="a_zip" value="${esc(d.address.zip)}"></label></div>
+  ${plan && plan.adults === 2 ? `<h3>בן/בת הזוג</h3>${personFields("s_", d.spouse, { phone: true })}` : ""}
+  <div class="fieldnote" id="err"></div>`;
+}
+function stepFamily(d) {
+  const plan = planById(d.planId); const n = plan?.extra || 0;
+  while (d.extras.length < n) d.extras.push({ first: "", last: d.primary.last, id: "", dob: "", rel: "ילד/ה", gender: "" });
+  d.extras.length = n;
+  const maxS = Number(S.settings.maxSoldiers) || 3;
+  const extrasHtml = n ? `<h2>בני המשפחה במנוי</h2><p class="muted">המנוי "${esc(plan.name)}" כולל ${n === 1 ? "בן משפחה אחד" : n + " בני משפחה"}. מלא את הפרטים של כל אחד מהם.</p>
+  ${d.extras.map((c, i) => { const a = ageFrom(c.dob); return `<div class="member"><div class="head"><span>בן משפחה ${i + 1}</span><span class="age" id="age${i}">${a !== null ? `גיל ${a}` : ""}</span></div>
+    <div class="grid">
+      <label class="f"><span class="req">שם פרטי</span><input type="text" id="c${i}_first" value="${esc(c.first)}"></label>
+      <label class="f"><span class="req">שם משפחה</span><input type="text" id="c${i}_last" value="${esc(c.last)}"></label>
+      <label class="f"><span>מספר תעודת זהות <small class="muted">(לילדים לא חובה – מופיע בספח)</small></span><input type="text" inputmode="numeric" maxlength="9" id="c${i}_id" value="${esc(c.id)}"></label>
+      <label class="f"><span class="req">תאריך לידה</span><input type="date" id="c${i}_dob" data-age="${i}" value="${esc(c.dob)}"></label>
+      <label class="f"><span>קרבה</span><select id="c${i}_rel">${["ילד/ה", "סבא", "סבתא"].map(r => `<option ${c.rel === r ? "selected" : ""}>${r}</option>`).join("")}</select></label>
+      <label class="f" style="${c.rel === "ילד/ה" ? "" : "display:none"}"><span class="req">מין</span><select id="c${i}_gender"><option value="">בחרו…</option>${["זכר", "נקבה"].map(g => `<option ${c.gender === g ? "selected" : ""}>${g}</option>`).join("")}</select></label>
+    </div></div>`; }).join("")}` : `<h2>בני משפחה</h2><p class="muted">המנוי "${esc(plan.name)}" לא כולל בני משפחה נוספים.</p>`;
+  const solHtml = !soldiersOn() ? "" : `<h3 style="margin-top:22px">חיילים (שירות חובה בלבד)</h3>
+  <p class="muted small">יש במשפחה חייל/ת (שירות חובה בלבד)? אפשר לצרף אותו/ה למנוי ללא תוספת תשלום, עם צילום תעודת חוגר.${d.byAdmin ? "" : " החייל/ת ייכנס/תיכנס למנוי אחרי שהמזכירות תאמת את התעודה."}</p>
+  ${d.soldiers.map((c, i) => `<div class="member"><div class="head"><span>חייל/ת ${i + 1} (שירות חובה בלבד) · ללא חיוב</span><button type="button" class="btn ghost sm" data-delsol="${i}">הסרה</button></div>
+    <div class="grid">
+      <label class="f"><span class="req">שם פרטי</span><input type="text" id="sol${i}_first" value="${esc(c.first)}"></label>
+      <label class="f"><span class="req">שם משפחה</span><input type="text" id="sol${i}_last" value="${esc(c.last)}"></label>
+      <label class="f"><span class="req">מספר תעודת זהות</span><input type="text" inputmode="numeric" maxlength="9" id="sol${i}_id" value="${esc(c.id)}"></label>
+      <label class="f"><span class="req">תאריך לידה</span><input type="date" id="sol${i}_dob" value="${esc(c.dob)}"></label>
+      <label class="f"><span>תאריך שחרור צפוי</span><input type="date" id="sol${i}_release" value="${esc(c.release || "")}"></label>
+      <label class="f"><span class="req">מין</span><select id="sol${i}_gender"><option value="">בחרו…</option>${["זכר", "נקבה"].map(g => `<option ${c.gender === g ? "selected" : ""}>${g}</option>`).join("")}</select></label>
+    </div>
+    <div class="upload ${c.hoger ? "has" : ""}" id="box_sol${i}" style="margin-top:10px">
+      <label class="f"><span class="${d.byAdmin ? "" : "req"}">צילום תעודת חוגר</span><input type="file" id="file_sol${i}" data-solfile="${i}" accept="${ACCEPT_FILES}"></label>
+      <div class="small" id="st_sol${i}">${c.hoger ? `✓ הקובץ נקלט (${esc(c.hoger.name)})` : ""}</div></div></div>`).join("")}
+  ${d.soldiers.length < maxS ? `<button type="button" class="btn ghost sm" id="addSol">+ הוספת חייל/ת (שירות חובה בלבד)</button>` : `<p class="small muted">אפשר לצרף עד ${maxS} חיילים (שירות חובה בלבד).</p>`}`;
+  return extrasHtml + solHtml + `<div class="fieldnote" id="err"></div>`;
+}
+function uploadBox(kind, label, help, req) {
+  const has = S.reg.docs[kind];
+  return `<div class="upload ${has ? "has" : ""}" id="box_${kind}" style="margin-bottom:10px">
+    <label class="f"><span class="${req ? "req" : ""}">${esc(label)}</span><input type="file" id="file_${kind}" accept="${ACCEPT_FILES}"></label>
+    <div class="small muted">${help}</div><div class="small" id="st_${kind}">${has ? `✓ הקובץ נקלט (${esc(has.name)})` : ""}</div></div>`;
+}
+function stepDocs(d) {
+  const cat = catById(d.catId), plan = planById(d.planId);
+  const needSefach = plan.extra > 0, sefReq = needSefach && S.settings.requireSefach !== false && !d.byAdmin;
+  return `<h2>מסמכים</h2>
+  ${cat.docRequired ? uploadBox("cat", cat.docLabel || "מסמך", `נדרש עבור מנוי "${esc(cat.name)}". תמונה (JPG/PNG) או PDF.`, !d.byAdmin) : ""}
+  ${needSefach ? uploadBox("sefach", "ספח תעודת זהות", "לאימות גיל הילדים. אפשר לצלם בטלפון או לסרוק.", sefReq) : ""}
+  ${d.byAdmin ? `<p class="small muted">ברישום בקופה העלאת מסמכים אינה חובה. אם ראית את המסמך המקורי, אפשר לציין זאת בהערה.</p>` : ""}
+  <div class="fieldnote" id="err"></div>`;
+}
+function summaryRows(d) {
+  const plan = planById(d.planId), cat = catById(d.catId);
+  return `<table class="sumtable">
+    <tr><td>סוג חבר</td><td>${esc(cat.name)}</td></tr><tr><td>מנוי</td><td>${esc(plan.name)}</td></tr>
+    <tr><td>בעל/ת המנוי</td><td>${esc(d.primary.first + " " + d.primary.last)} · ת"ז ${esc(d.primary.id)} · ${esc(d.primary.phone)}</td></tr>
+    ${plan.adults === 2 ? `<tr><td>בן/בת זוג</td><td>${esc(d.spouse.first + " " + d.spouse.last)} · ת"ז ${esc(d.spouse.id)}</td></tr>` : ""}
+    ${d.extras.map((c, i) => `<tr><td>בן משפחה ${i + 1}</td><td>${esc(c.first + " " + c.last)}${c.id ? ` · ת"ז ${esc(c.id)}` : ""} · גיל ${ageFrom(c.dob)} (${esc(c.rel === "ילד/ה" && c.gender ? (c.gender === "זכר" ? "בן" : "בת") : c.rel)})</td></tr>`).join("")}
+    ${d.soldiers.map((c, i) => `<tr><td>${c.gender === "נקבה" ? "חיילת" : c.gender === "זכר" ? "חייל" : "חייל/ת"} (שירות חובה בלבד)</td><td>${esc(c.first + " " + c.last)} · ת"ז ${esc(c.id)} · ללא חיוב${c.hoger ? " · תעודת חוגר ✓" : ""}</td></tr>`).join("")}
+    <tr><td>כתובת</td><td>${esc(`${d.address.street} ${d.address.house}, ${d.address.city} ${d.address.zip}`)}</td></tr>
+    <tr><td>מסמכים</td><td>${[d.docs.cat ? esc(cat.docLabel) + " ✓" : "", d.docs.sefach ? "ספח ת\"ז ✓" : ""].filter(Boolean).join(" · ") || "לא הועלו"}</td></tr></table>`;
+}
+function stepSummary(d) {
+  const plan = planById(d.planId), cat = catById(d.catId), price = priceFor(plan, cat);
+  let action;
+  if (d.byAdmin) {
+    action = price === 0 ? `<button class="btn" id="saveDesk">שמירת הרישום</button>`
+      : `<h3>תשלום</h3>${payFields(d.deskPay, price, true)}
+        <button class="btn" id="saveDesk">שמירת הרישום</button>`;
+  } else action = `<input type="text" id="website" tabindex="-1" autocomplete="off" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip-path:inset(50%);pointer-events:none;inset-inline-start:0" aria-hidden="true"><button class="btn" id="submitFree">שליחת הרישום${cat.approval ? " לאישור" : ""}</button>`;
+  return `<h2>סיכום הרישום</h2>${summaryRows(d)}
+  <div class="spread" style="margin-top:14px"><span class="muted">לתשלום</span><span class="total">${ils(price)}</span></div>
+  ${cat.approval ? `<div class="notice info">מנוי "${esc(cat.name)}" נכנס לתוקף אחרי שהמזכירות מאמתת את המסמך (${esc(cat.docLabel || "")}).</div>` : ""}
+  <label class="row small" style="margin:14px 0"><input type="checkbox" id="agree" ${d.agree ? "checked" : ""}> ${esc(S.settings.terms || "")}</label>
+  <div class="fieldnote" id="err"></div><div id="payArea">${action}</div>`;
+}
+
+/* ---- collect + validate ---- */
+function val(id) { const e = $("#" + id); return e ? e.value.trim() : ""; }
+function markErr(ids, msg) { ids.forEach(i => { const e = $("#" + i); if (e) e.classList.add("err"); }); const n = $("#err"); if (n) n.textContent = msg; return false; }
+function readPerson(prefix, p, opts = {}) { if (!$("#" + prefix + "first")) return; p.first = val(prefix + "first"); p.last = val(prefix + "last"); p.id = val(prefix + "id"); p.dob = val(prefix + "dob"); if (opts.phone) p.phone = val(prefix + "phone"); if (opts.email) p.email = val(prefix + "email"); }
+function checkPerson(prefix, p, opts = {}) { const bad = []; if (!p.first) bad.push(prefix + "first"); if (!p.last) bad.push(prefix + "last"); if (relaxed() ? !p.id : !validIsraeliId(p.id)) bad.push(prefix + "id"); if (!p.dob || ageFrom(p.dob) === null || ageFrom(p.dob) < 0) bad.push(prefix + "dob"); if (opts.phoneReq && (relaxed() ? !p.phone : !validPhone(p.phone))) bad.push(prefix + "phone"); return bad; }
+function collect(d) {
+  const key = stepKey(d);
+  if (key === "פרטים אישיים") { readPerson("p_", d.primary, { phone: true, email: true }); if ($("#a_street")) d.address = { street: val("a_street"), house: val("a_house"), city: val("a_city"), zip: val("a_zip") }; readPerson("s_", d.spouse, { phone: true }); }
+  if (key === "בני משפחה") d.soldiers.forEach((c, i) => { if (!$(`#sol${i}_first`)) return; c.first = val(`sol${i}_first`); c.last = val(`sol${i}_last`); c.id = val(`sol${i}_id`); c.dob = val(`sol${i}_dob`); c.release = val(`sol${i}_release`); c.gender = val(`sol${i}_gender`); });
+  if (key === "בני משפחה") d.extras.forEach((c, i) => { if (!$(`#c${i}_first`)) return; c.first = val(`c${i}_first`); c.last = val(`c${i}_last`); c.id = val(`c${i}_id`); c.dob = val(`c${i}_dob`); c.rel = val(`c${i}_rel`) || "ילד/ה"; c.gender = c.rel === "סבא" ? "זכר" : c.rel === "סבתא" ? "נקבה" : val(`c${i}_gender`); });
+}
+function validate(d) {
+  $$(".err").forEach(e => e.classList.remove("err"));
+  const key = stepKey(d), plan = planById(d.planId), cat = catById(d.catId);
+  if (key === "סוג חבר") return d.catId ? true : markErr([], "בחר אחת מהאפשרויות.");
+  if (key === "בחירת מנוי") return d.planId ? true : markErr([], "בחר מנוי.");
+  if (key === "פרטים אישיים") {
+    let bad = checkPerson("p_", d.primary, { phoneReq: true }); ["street", "house", "city"].forEach(k => { if (!d.address[k]) bad.push("a_" + k); });
+    if (plan.adults === 2) { bad = bad.concat(checkPerson("s_", d.spouse)); if (d.spouse.id && d.spouse.id === d.primary.id) bad.push("s_id"); }
+    if (bad.length) return markErr(bad, relaxed() ? "יש שדות חסרים (מסומנים באדום)." : "יש שדות חסרים או שגויים (מסומנים באדום). מספר ת\"ז נבדק לפי ספרת הביקורת, וטלפון נייד צריך להיות בפורמט 05X-XXXXXXX.");
+    const dup = S.members.find(m => m.status !== "cancelled" && m.season === S.settings.season && m.primary?.id === d.primary.id);
+    if (dup && !d.byAdmin && !relaxed()) return markErr(["p_id"], "כבר קיים מנוי פעיל לעונה הזו על מספר תעודת הזהות הזה. לשינויים פנו למזכירות.");
+    if (dup && (d.byAdmin || relaxed()) && !d.dupOk) { d.dupOk = true; return markErr(["p_id"], "שים לב: כבר קיים מנוי לעונה הזו על ת\"ז זו. לחץ \"המשך\" שוב כדי לרשום בכל זאת."); }
+    return true;
+  }
+  if (key === "בני משפחה") {
+    let bad = []; const ids = new Set([d.primary.id, plan.adults === 2 ? d.spouse.id : null].filter(Boolean));
+    d.extras.forEach((c, i) => { let b = checkPerson(`c${i}_`, c); if (c.rel === "ילד/ה" && !c.id) b = b.filter(x => x !== `c${i}_id`); if (!c.gender) b.push(`c${i}_gender`); bad = bad.concat(b); if (c.id && ids.has(c.id)) bad.push(`c${i}_id`); if (c.id) ids.add(c.id); });
+    d.soldiers.forEach((c, i) => { bad = bad.concat(checkPerson(`sol${i}_`, c)); if (!c.gender) bad.push(`sol${i}_gender`); if (c.id && ids.has(c.id)) bad.push(`sol${i}_id`); ids.add(c.id); });
+    if (bad.length) return markErr(bad, "יש פרטים חסרים, או מספר ת\"ז לא תקין או כפול.");
+    if (!d.byAdmin && d.soldiers.some(c => !c.hoger)) return markErr([], "יש להעלות צילום תעודת חוגר לכל חייל/ת שצורף/ה.");
+    return true;
+  }
+  if (key === "מסמכים") {
+    if (d.byAdmin) return true;
+    if (cat.docRequired && !d.docs.cat) return markErr([], `יש להעלות ${cat.docLabel || "את המסמך הנדרש"}.`);
+    if (plan.extra > 0 && S.settings.requireSefach !== false && !d.docs.sefach) return markErr([], "יש להעלות את ספח תעודת הזהות.");
+    return true;
+  }
+  return true;
+}
+function renderRegIn(host) { if (host === $("#app")) renderReg(); else renderReg(host); }
+function rerenderReg(host) { if (host === $("#app")) renderReg(); else renderReg(host); window.scrollTo(0, 0); navRecord(); }
+function bindStep(d, host) {
+  $$("[data-cat]", host).forEach(b => b.onclick = () => { if (d.catId !== b.dataset.cat) { d.planId = null; d.docs.cat = null; } d.catId = b.dataset.cat;
+    const ps = plansForCat(catById(d.catId)); if (ps.length === 1) d.planId = ps[0].id; d.step++; rerenderReg(host); });
+  $$("[data-plan]", host).forEach(b => b.onclick = () => { d.planId = b.dataset.plan; d.step++; rerenderReg(host); });
+  $$("[data-age]", host).forEach(inp => inp.oninput = () => { const a = ageFrom(inp.value); const t = $("#age" + inp.dataset.age); if (t) t.textContent = a !== null && a >= 0 ? `גיל ${a}` : ""; });
+  const nx = $("#next", host); if (nx) nx.onclick = () => { collect(d); if (validate(d)) { d.step++; rerenderReg(host); } };
+  $("#back", host).onclick = () => { collect(d); d.step = Math.max(0, d.step - 1); rerenderReg(host); };
+  ["sefach", "cat"].forEach(k => { const f = $("#file_" + k, host); if (f) f.onchange = () => handleUpload(k, f.files[0]); });
+  $$("[data-solfile]", host).forEach(f => f.onchange = () => handleUpload("sol" + f.dataset.solfile, f.files[0]));
+  const as = $("#addSol", host); if (as) as.onclick = () => { collect(d); d.soldiers.push({ first: "", last: d.primary.last, id: "", dob: "", release: "", gender: "", hoger: null }); renderRegIn(host); };
+  $$("[data-delsol]", host).forEach(b => b.onclick = () => { collect(d); d.soldiers.splice(Number(b.dataset.delsol), 1); renderRegIn(host); });
+  const ag = $("#agree", host); if (ag) ag.onchange = () => { d.agree = ag.checked; };
+  $$("select[id$='_rel']", host).forEach(s => s.onchange = () => { const g = $("#" + s.id.replace("_rel", "_gender"), host); if (g) g.closest("label").style.display = s.value === "ילד/ה" ? "" : "none"; });
+  const sf = $("#submitFree", host); if (sf) sf.onclick = async () => { if (!d.agree) return markErr([], "יש לאשר את ההצהרה."); sf.disabled = true; sf.textContent = "שולח… (עד דקה, אל תסגרו את הדף)"; await submitRegistration(d, null, $("#website") ? $("#website").value : ""); };
+  const sd = $("#saveDesk", host); if (sd) sd.onclick = async () => {
+    const plan = planById(d.planId), cat = catById(d.catId), price = priceFor(plan, cat);
+    let pay = null;
+    if (price > 0) { pay = readPayFields(); d.deskPay = pay; if (pay.method !== "later" && !(pay.amount >= 0)) return markErr(["pf_amount"], "רשום את הסכום ששולם."); }
+    sd.disabled = true; sd.textContent = "שומר…"; await submitRegistration(d, pay);
+  };
+}
+
+/* ---- uploads ---- */
+function loadScript(src) { return new Promise((res, rej) => { const sc = document.createElement("script"); sc.src = src; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); }); }
+const isHeic = f => /heic|heif/i.test(f.type) || /\.(heic|heif)$/i.test(f.name || "");
+async function toJpegIfHeic(file) {
+  if (!isHeic(file)) return file;
+  if (!window.heic2any) await loadScript("https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js");
+  const out = await window.heic2any({ blob: file, toType: "image/jpeg", quality: 0.85 }); return Array.isArray(out) ? out[0] : out;
+}
+async function shrinkImage(file) {
+  if (!file.type.startsWith("image/")) return file;
+  try { const bmp = await createImageBitmap(file); const sc = Math.min(1, 1800 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement("canvas"); c.width = Math.round(bmp.width * sc); c.height = Math.round(bmp.height * sc);
+    c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height); return (await new Promise(r => c.toBlob(r, "image/jpeg", 0.82))) || file; }
+  catch (e) { return file; }
+}
+const blobToB64 = b => new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(",")[1]); fr.onerror = rej; fr.readAsDataURL(b); });
+async function handleUpload(kind, file) {
+  if (!file) return; const st = $("#st_" + kind);
+  if (file.size > 20 * 1024 * 1024) { st.textContent = "הקובץ גדול מדי (מעל 20MB)."; return; }
+  st.textContent = "קולט את הקובץ…";
+  try {
+    let blob = await toJpegIfHeic(file);
+    if (!/^image\/|pdf/.test(blob.type || file.type)) { st.textContent = "אפשר להעלות רק תמונה או PDF."; return; }
+    blob = await shrinkImage(blob);
+    if (blob.size > 9 * 1024 * 1024) { st.textContent = "הקובץ גדול מדי גם אחרי כיווץ. נסו צילום ברזולוציה נמוכה יותר."; return; }
+    const info = { name: file.name, mime: blob.type || file.type, b64: await blobToB64(blob), size: blob.size, preview: URL.createObjectURL(blob) };
+    if (kind.startsWith("sol")) S.reg.soldiers[Number(kind.slice(3))].hoger = info; else S.reg.docs[kind] = info;
+    st.innerHTML = `✓ הקובץ נקלט (${esc(file.name)})${info.mime.startsWith("image/") ? `<br><img src="${info.preview}" alt="" style="max-height:120px;margin-top:6px;border-radius:4px">` : ""}`; $("#box_" + kind).classList.add("has");
+  } catch (e) { st.textContent = "קליטת הקובץ נכשלה. נסו לצלם שוב או להעלות JPG/PDF."; }
+}
+
+/* ---- payment fields (desk and "record payment") ---- */
+function payFields(p, price, allowLater) {
+  p = p || {};
+  return `<div class="grid">
+    <label class="f"><span class="req">אמצעי תשלום</span><select id="pf_method">${[...(allowLater ? [["later", "תשלום בהמשך (ממתין לתשלום)"]] : []), ["desk_card", "אשראי במסוף"], ["desk_cash", "מזומן"], ["pay_link", "קישור לתשלום"], ["transfer", "העברה בנקאית"]]
+      .map(([k, l]) => `<option value="${k}" ${p.method === k ? "selected" : ""}>${l}</option>`).join("")}</select></label>
+    <label class="f"><span>סכום ששולם (₪)</span><input type="number" id="pf_amount" min="0" value="${p.amount ?? price}"></label>
+    <label class="f"><span>מספר אישור עסקה / אסמכתא</span><input type="text" id="pf_ref" value="${esc(p.ref || "")}"></label>
+    <label class="f"><span>קבלה ידנית (אם הופקה)</span><input type="text" id="pf_receipt" value="${esc(p.receipt || "")}"></label>
+    <label class="f"><span>הערה</span><input type="text" id="pf_note" value="${esc(p.note || "")}"></label></div>
+    <p class="small muted">${S.settings.issueReceipts !== false ? "על כל תשלום המערכת מפיקה קבלה ממוספרת." : ""}</p>`;
+}
+function readPayFields() { return { method: val("pf_method"), amount: Number(val("pf_amount")), ref: val("pf_ref"), receipt: val("pf_receipt"), note: val("pf_note") }; }
+function draftPayload(d) {
+  const plan = planById(d.planId), files = {};
+  const f = x => x && x.b64 ? { name: x.name, mime: x.mime, b64: x.b64 } : null;
+  if (d.docs.sefach) files.sefach = f(d.docs.sefach); if (d.docs.cat) files.cat = f(d.docs.cat);
+  d.soldiers.forEach((x, i) => { if (x.hoger) files["sol" + i] = f(x.hoger); });
+  return { catId: d.catId, planId: d.planId, primary: d.primary, spouse: plan.adults === 2 ? d.spouse : null, extras: d.extras,
+    soldiers: d.soldiers.map(({ hoger, ...rest }) => rest), address: d.address, files };
+}
+async function submitRegistration(d, pay, honeypot) {
+  const errEl = () => $("#err");
+  try {
+    if (d.byAdmin) {
+      const r = await adminCall("api_deskRegister", draftPayload(d), pay && pay.method !== "later" ? pay : null);
+      await refreshAll(false); doneScreen(d, r.member, r.receipt);
+    } else {
+      const p = draftPayload(d); p.website = honeypot || "";
+      const r = await call("api_register", p);
+      doneScreen(d, { primary: d.primary, status: r.status, source: "self", catId: d.catId, soldiers: d.soldiers, price: r.price, payInstructions: r.payInstructions, memberId: r.id, payToken: r.payToken, onlinePay: r.onlinePay }, null);
+    }
+  } catch (e) {
+    if (errEl()) errEl().textContent = errMsg(e);
+    $$("#saveDesk,#submitFree").forEach(b => { b.disabled = false; b.textContent = b.id === "saveDesk" ? "שמירת הרישום" : "שליחת הרישום"; });
+  }
+}
+function doneScreen(d, rec, receipt) {
+  const pending = rec.status === "pending_approval" || rec.status === "paid_pending";
+  const msg = rec.source === "desk" ? `הרישום נשמר${rec.status === "pending_payment" ? ". המנוי ממתין לתשלום" : rec.payment?.note ? ` (${esc(rec.payment.note)})` : ""}.`
+    : rec.status === "pending_payment" && rec.onlinePay ? `הרישום נקלט. הסכום לתשלום: <b>${ils(rec.price)}</b>. אפשר לשלם עכשיו באשראי בדף התשלום המאובטח.`
+    : rec.status === "pending_payment" ? `הרישום נקלט. הסכום לתשלום: <b>${ils(rec.price)}</b>.<br>${esc(rec.payInstructions || "")}`
+    : rec.status === "pending_approval" ? `הרישום נקלט. המזכירות תאמת את המסמך (${esc(catById(rec.catId)?.docLabel || "")}) ותעדכן את המנוי.`
+    : rec.status === "paid_pending" ? `התשלום התקבל. המנוי ייכנס לתוקף אחרי אימות המסמך (${esc(catById(rec.catId)?.docLabel || "")}).` : `התשלום התקבל והמנוי פעיל.`;
+  const solMsg = rec.soldiers?.length && rec.source !== "desk" ? ` ${rec.soldiers.length === 1 ? "החייל/ת שצורף/ה ייכנס/תיכנס" : "החיילים שצורפו ייכנסו"} למנוי אחרי אימות תעודת החוגר.` : "";
+  const html = `<div class="card ${d.byAdmin ? "" : "narrow"}"><div class="notice ${pending ? "warn" : "ok"}"><b>תודה, ${esc(rec.primary.first)}!</b> ${msg}${solMsg}</div>
+    ${receipt ? `<div class="row" style="margin-top:12px"><button class="btn" data-preview="${receipt.no}">קבלה ${receipt.no} · תצוגה מקדימה והדפסה</button></div>` : ""}
+    ${rec.status === "pending_payment" && rec.onlinePay && rec.payToken ? payNowBox(rec.memberId, rec.payToken) : ""}
+    <div class="row" style="margin-top:16px"><button class="btn ${rec.onlinePay && rec.status === "pending_payment" ? "ghost" : ""}" id="again">${d.byAdmin ? "רישום נוסף בקופה" : "רישום משפחה נוספת"}</button></div></div>`;
+  S.reg = null;
+  if (d.byAdmin) { const h = $("#deskHost"); h.innerHTML = html; bindDone(h, true); }
+  else { S.regDone = html; const h = $("#app"); h.innerHTML = html; bindDone(h); }
+  navRecord();
+}
+function payNowBox(memberId, payToken) {
+  return `<div class="pay" id="payBox" data-m="${esc(memberId)}" data-t="${esc(payToken)}" style="margin-top:12px">
+    <div class="gw">התשלום מתבצע בדף המאובטח של חברת הסליקה (וריפון). פרטי הכרטיס לא עוברים דרך האתר שלנו.</div>
+    <div class="row"><button class="btn" id="payNow">תשלום באשראי עכשיו</button><span class="small muted">אפשר גם לשלם מאוחר יותר במזכירות.</span></div>
+    <div class="fieldnote" id="payErr"></div></div>`;
+}
+function bindPayNow(host) {
+  const b = $("#payNow", host); if (!b) return;
+  b.onclick = async () => { const box = $("#payBox", host); b.disabled = true; b.textContent = "מכין דף תשלום…";
+    try { const r = await call("api_payStart", box.dataset.m, box.dataset.t);
+      box.querySelector(".row").innerHTML = `<a class="btn" href="${esc(r.url)}" target="_top" rel="noopener">מעבר לדף התשלום המאובטח ←</a>`; }
+    catch (e) { $("#payErr", host).textContent = errMsg(e); b.disabled = false; b.textContent = "תשלום באשראי עכשיו"; } };
+}
+function renderPayResult(p) {
+  const app = $("#app");
+  if (p.ok) app.innerHTML = `<div class="card narrow"><div class="notice ok"><b>התשלום התקבל, תודה${p.name ? " " + esc(p.name) : ""}!</b> שולם ${ils(p.amount)} עבור מנוי ${esc(p.plan || "")}.${p.receiptNo ? ` מספר קבלה: <b>${esc(p.receiptNo)}</b>.` : ""}</div>
+    <p class="small muted">אישור התשלום נשמר אצל מזכירות הבריכה. אפשר לסגור את הדף.</p></div>`;
+  else { app.innerHTML = `<div class="card narrow"><div class="notice warn">${esc(p.msg || "התשלום לא הושלם.")}</div>${p.retry ? payNowBox(p.retry.m, p.retry.t) : ""}</div>`; bindPayNow(app); }
+}
+function bindDone(host, byAdmin) {
+  bindPayNow(host);
+  $$("[data-preview]", host).forEach(b => b.onclick = () => openReceiptPreview(S.receipts.find(r => String(r.no) === b.dataset.preview)));
+  $("#again", host).onclick = () => { S.regDone = null; if (byAdmin) { S.reg = newDraft(true); renderReg($("#deskHost")); } else { S.reg = newDraft(false); renderReg(); } navRecord(); };
+}
+
+/* show / hide a password while typing it (admin forms) */
+document.addEventListener("click", e => { const btn = e.target.closest && e.target.closest("[data-eye]"); if (!btn) return; e.preventDefault(); const inp = document.getElementById(btn.dataset.eye); if (!inp) return; const show = inp.type === "password"; inp.type = show ? "text" : "password"; btn.textContent = show ? "הסתרה" : "הצגה"; inp.focus(); });
+
+/* ============ RECEIPTS ============ */
+function receiptHtml(r) {
+  const st = S.settings || {};
+  return `<div class="receipt" dir="rtl">
+    <div class="spread"><div><h4>${esc(st.orgName || "בריכת כפר האורנים")}</h4><div class="small">${esc(st.orgDetails || "")}</div></div>
+    <div style="text-align:left"><div class="small">${r.cancelsNo ? "קבלת ביטול מס'" : "קבלה מס'"}</div><div class="rno">${esc(r.no)}</div></div></div>
+    ${r.test ? `<div style="margin:8px 0"><span class="stamp">גרסת ניסיון · לא מסמך חשבונאי</span></div>` : ""}
+    <table><tr><th>תאריך</th><td>${fmtDate(r.issuedAt)}</td></tr><tr><th>התקבל מאת</th><td>${esc(r.payer)} · ת"ז ${esc(r.payerId)}</td></tr>
+    <tr><th>עבור</th><td>${esc(r.item)}</td></tr><tr><th>אמצעי תשלום</th><td>${esc(r.method)}${r.gatewayTxn ? ` · אסמכתא ${esc(r.gatewayTxn)}` : ""}</td></tr>
+    <tr><th>סכום</th><td><b>${ils(r.amount)}</b></td></tr>${r.issuedBy ? `<tr><th>הופק על ידי</th><td>${esc(adminName(r.issuedBy))}</td></tr>` : ""}
+    ${r.cancelsNo ? `<tr><th>מבטלת את קבלה</th><td>${esc(r.cancelsNo)}</td></tr>` : ""}${r.cancelled ? `<tr><th>סטטוס</th><td style="color:#d2453a">בוטלה ${fmtDate(r.cancelledAt)}${r.cancelledByNo ? ` · קבלת ביטול ${esc(r.cancelledByNo)}` : ""}</td></tr>` : ""}</table>
+    <div class="small" style="margin-top:10px;color:#5b7680">${esc(st.receiptFooter || "")}</div></div>`;
+}
+function receiptDoc(r) {
+  return `<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8"><title>קבלה ${r.no}</title><style>body{font-family:Arial,sans-serif;max-width:640px;margin:30px auto;color:#13313b}.receipt{border:1px solid #ccc;padding:20px;border-radius:8px}table{width:100%;border-collapse:collapse;margin-top:10px}td,th{text-align:right;border-bottom:1px solid #ddd;padding:6px}.stamp{border:2px solid #d2453a;color:#d2453a;padding:2px 8px;font-size:12px;font-weight:bold}.spread{display:flex;justify-content:space-between}.rno{font-size:20px;font-weight:bold}.small{font-size:13px}h4{margin:0;font-size:22px}</style></head><body>${receiptHtml(r)}</body></html>`;
+}
+/* full-page preview: what you see is what prints */
+function openPrintPreview({ title, html, pdf, controls, onControls }) {
+  closeModal(); const old = $(".receipt-preview"); if (old) old.remove();
+  const v = document.createElement("div"); v.className = "viewer receipt-preview"; v.setAttribute("role", "dialog"); v.setAttribute("aria-modal", "true");
+  v.innerHTML = `<div class="viewer-bar"><b>תצוגה מקדימה · ${esc(title)}</b>${controls || ""}<span class="row">
+      <button type="button" class="btn sm" data-act="print">הדפסה</button>
+      ${pdf ? `<button type="button" class="btn ghost sm" data-act="pdf">שמירה כ-PDF בגוגל דרייב</button>` : ""}
+      <button type="button" class="btn ghost sm" data-act="close">סגירה ✕</button></span></div>
+    <div class="viewer-stage"><div class="paper" id="printArea">${html}</div></div><div class="small viewer-note" id="pvNote">בחלון ההדפסה אפשר גם לבחור "שמירה כ-PDF" כדי לשמור את הקובץ במחשב.</div>`;
+  document.body.appendChild(v); document.body.classList.add("printing-receipt");
+  const close = () => { v.remove(); document.body.classList.remove("printing-receipt"); document.removeEventListener("keydown", onKey, true); };
+  const onKey = e => { if (e.key === "Escape") { e.stopPropagation(); close(); } };
+  document.addEventListener("keydown", onKey, true);
+  if (onControls) onControls(v, h => { $("#printArea", v).innerHTML = h; });
+  v.onclick = async e => { const b = e.target.closest("[data-act]"); if (!b) return;
+    if (b.dataset.act === "close") close();
+    if (b.dataset.act === "print") { try { window.print(); } catch (err) { $("#pvNote").textContent = "ההדפסה נחסמה בדפדפן. נסו \"שמירה כ-PDF בגוגל דרייב\" ואז הדפסה משם."; } }
+    if (b.dataset.act === "pdf") { b.disabled = true; b.textContent = "שומר…";
+      try { const res = await pdf($("#printArea", v).innerHTML); $("#pvNote").innerHTML = `הקובץ נשמר בגוגל דרייב. <a href="${esc(res.url)}" target="_blank" rel="noopener">פתיחת הקובץ</a>`; window.open(res.url, "_blank"); }
+      catch (err) { $("#pvNote").textContent = errMsg(err); } b.disabled = false; b.textContent = "שמירה כ-PDF בגוגל דרייב"; } };
+  return v;
+}
+function openReceiptPreview(r) {
+  if (!r) return;
+  openPrintPreview({ title: `קבלה ${r.no}`, html: receiptHtml(r), pdf: () => adminCall("api_receiptPdf", r.no, receiptDoc(r)) });
+}
+function openModal(html, onBind) {
+  const root = $("#modalRoot"); root.innerHTML = `<div class="modal-bg" id="mbg"><div class="modal" role="dialog" aria-modal="true">${html}</div></div>`;
+  $("#mbg").onclick = e => { if (e.target.id === "mbg") closeModal(); }; document.addEventListener("keydown", escClose);
+  if (onBind) onBind(root); hydrateFiles(root); updateBackBtn();
+}
+function escClose(e) { if (e.key === "Escape") closeModal(); }
+function closeModal() { $("#modalRoot").innerHTML = ""; document.removeEventListener("keydown", escClose); updateBackBtn(); }
+
+/* ============ ADMIN ============ */
+const TABS = [["dash", "לוח בקרה", null], ["members", "מנויים", "members"], ["desk", "רישום בקופה", "desk"], ["receipts", "קבלות", "receipts"], ["system", "ניהול מערכת", "_system"]];
+const SYS_TABS = [["prices", "מחירון", "prices"], ["cats", "סוגי חברות", "prices"], ["opts", "הגדרות רישום וקבלה", "prices"], ["admins", "מנהלים והרשאות", "_super"], ["backup", "קישור לרישום ונתונים", "backup"]];
+const canTab = p => p === null || (p === "_system" ? SYS_TABS.some(t => canTab(t[2])) : p === "_super" ? isSuper() : can(p));
+
+function renderAdmin() {
+  const app = $("#app");
+  if (!S.token && !S.hasAdmins) {
+    app.innerHTML = `<div class="card narrow"><h2>הגדרה ראשונה: יצירת מנהל ראשי</h2>
+    <p class="muted">עוד אין מנהלים במערכת. המשתמש הראשון יהיה המנהל הראשי. קוד ההקמה מופיע בגיליון גוגל של המערכת, בתפריט "בריכה" ← "התקנה ראשונה / הצגת קוד הקמה".</p>
+    <div class="grid"><label class="f"><span class="req">קוד הקמה</span><input type="text" id="na_code" inputmode="numeric"></label>
+    <label class="f"><span class="req">שם מלא</span><input type="text" id="na_name"></label>
+    <label class="f"><span class="req">שם משתמש (באנגלית)</span><input type="text" id="na_user" autocomplete="username"></label>
+    <label class="f"><span class="req">סיסמה (8 תווים לפחות)</span><span class="pwrow"><input type="password" id="na_pass" autocomplete="new-password"><button type="button" class="btn ghost sm" data-eye="na_pass">הצגה</button></span></label></div>
+    <div class="fieldnote" id="err"></div><div class="nav"><span></span><button class="btn" id="mkFirst">יצירת מנהל ראשי וכניסה</button></div></div>`;
+    app.insertAdjacentHTML("beforeend", `<div class="card narrow" style="margin-top:14px"><h3 style="margin-top:0">יש לך קובץ גיבוי ממערכת קודמת?</h3>
+      <p class="small muted">אפשר למלא את המערכת החדשה מקובץ גיבוי: כל המנויים, המחירון, המנהלים והמסמכים. אחרי השחזור נכנסים עם שם המשתמש והסיסמה הקודמים.</p>
+      <div class="grid"><label class="f"><span>קוד הקמה</span><input type="text" id="rs_code" inputmode="numeric"></label>
+      <label class="f"><span>קובץ גיבוי (json)</span><input type="file" id="rs_file" accept=".json,application/json"></label></div>
+      <button class="btn ghost" id="rsGo" style="margin-top:10px">שחזור מהגיבוי</button><div class="fieldnote" id="rsErr"></div></div>`);
+    $("#rsGo").onclick = () => restoreFromFile({ code: val("rs_code") }, $("#rs_file").files[0], $("#rsErr"), $("#rsGo"));
+    $("#mkFirst").onclick = async () => { const b = $("#mkFirst"); b.disabled = true;
+      try { const r = await call("api_setupAdmin", val("na_code"), val("na_name"), val("na_user"), $("#na_pass").value); await loginWith(r.token); }
+      catch (e) { $("#err").textContent = errMsg(e); b.disabled = false; } };
+    return;
+  }
+  const me = S.token && S.admin && S.admins.find(a => a.id === S.admin.id && a.active !== false);
+  if (!me) {
+    app.innerHTML = `<div class="card narrow" style="max-width:420px"><h2>כניסת מנהלים</h2>
+    <form id="lf"><label class="f"><span>שם משתמש</span><input type="text" id="l_user" autocomplete="username"></label>
+    <label class="f" style="margin-top:10px"><span>סיסמה</span><input type="password" id="l_pass" autocomplete="current-password"></label>
+    <div class="fieldnote" id="err"></div><button class="btn" style="margin-top:14px;width:100%">כניסה</button></form></div>`;
+    $("#lf").onsubmit = async e => { e.preventDefault(); const b = $("#lf button"); b.disabled = true; b.textContent = "נכנס…";
+      try { const r = await call("api_login", val("l_user"), $("#l_pass").value); await loginWith(r.token); }
+      catch (err) { $("#err").textContent = errMsg(err); b.disabled = false; b.textContent = "כניסה"; } };
+    return;
+  }
+  if (!canTab(TABS.find(t => t[0] === S.adminTab)?.[2] ?? null)) S.adminTab = "dash";
+  app.innerHTML = `<div class="spread" style="margin-bottom:10px"><div><b>${esc(me.name)}</b> <span class="muted small">${esc(ROLE_PRESETS[me.role === "super" ? "super" : (me.preset || "custom")]?.label || "מנהל")}</span></div>
+    <button class="btn ghost sm" id="logout">יציאה</button></div>
+    <div class="tabs" role="tablist">${TABS.filter(t => canTab(t[2])).map(([k, l]) => `<button role="tab" aria-selected="${S.adminTab === k}" data-tab="${k}">${l}</button>`).join("")}</div>
+    <div id="adminBody"></div>`;
+  $("#logout").onclick = () => guardLeave(() => { call("api_logout", S.token).catch(() => {}); S.token = null; S.admin = null; ss("poolTok", null); render(); });
+  $$("[data-tab]", app).forEach(b => b.onclick = () => guardLeave(() => { S.adminTab = b.dataset.tab; if (S.adminTab === "desk") S.reg = newDraft(true); renderAdmin(); navRecord(); }));
+  renderAdminBody(true);
+}
+async function loginWith(token) { S.token = token; ss("poolTok", token); S.hasAdmins = true; await refreshAll(false); S.adminTab = "dash"; render(); }
+
+function renderAdminBody() {
+  const host = $("#adminBody"); if (!host || !S.admin) return;
+  const t = S.adminTab;
+  if (t === "desk") { if (!$("#deskHost")) { host.innerHTML = `<div id="deskHost"></div>`; renderReg($("#deskHost")); } return; }
+  if (t === "dash") { host.innerHTML = dashHtml(); const rn = $("#repNow"); if (rn) rn.onclick = async () => { rn.disabled = true; try { await refreshAll(false); } catch (e) {} rn.disabled = false; openReport(); }; $("#syncNow").onclick = async () => { $("#syncNow").disabled = true; try { await refreshAll(); toast("עודכן"); } catch (e) { toast(errMsg(e)); } }; }
+  else if (t === "members") { const q = $("#fq"); const pos = q && document.activeElement === q ? q.selectionStart : null; host.innerHTML = membersHtml(); bindMembers(); if (pos !== null) { const n = $("#fq"); n.focus(); n.setSelectionRange(pos, pos); } }
+  else if (t === "receipts") { host.innerHTML = receiptsHtml(); bindReceipts(); }
+  else if (t === "system") renderSystem(host);
+}
+
+/* ---- dashboard ---- */
+const solPending = m => (m.soldiers || []).some(x => !x.verified) && m.status !== "cancelled" && m.status !== "rejected";
+const liveMembers = () => S.members.filter(m => m.status !== "cancelled" && m.status !== "rejected");
+function dashHtml() {
+  const ms = liveMembers(), persons = ms.reduce((s, m) => s + (m.persons || 1), 0);
+  const sum = f => ms.filter(f).reduce((s, m) => s + (Number(m.payment?.amount) || 0), 0);
+  const online = sum(m => ["online_card", "pay_link", "transfer"].includes(m.payment?.method)), cash = sum(m => m.payment?.method === "desk_cash"), card = sum(m => m.payment?.method === "desk_card");
+  const pend = S.members.filter(m => m.status === "pending_approval" || m.status === "paid_pending" || solPending(m)).length;
+  const unpaid = S.members.filter(m => m.status === "pending_payment"), unpaidSum = unpaid.reduce((s, m) => s + (Number(m.price) || 0), 0);
+  const byPlan = {}; ms.forEach(m => { const k = m.planName + "|" + m.catName; byPlan[k] = byPlan[k] || { plan: m.planName, cat: m.catName, n: 0, p: 0, amt: 0 }; byPlan[k].n++; byPlan[k].p += m.persons || 1; byPlan[k].amt += Number(m.payment?.amount) || 0; });
+  const rows = Object.values(byPlan).sort((a, b) => b.n - a.n);
+  const noPrice = (S.settings?.categories || []).filter(c => c.active && c.priceMode === "table" && !plansForCat(c).length);
+  return `${S.settings?.payMode !== "live" ? `<div class="notice warn">גרסת ניסיון: תשלום האשראי באתר מדומה, והקבלות מסומנות "גרסת ניסיון".</div>` : ""}
+  ${relaxed() ? `<div class="notice warn">בדיקת ת"ז וטלפון כבויה (מצב בדיקה). להחזרה: ניהול מערכת ← הגדרות רישום וקבלה ← "בדיקת ת\"ז וטלפון" ← פעילה.</div>` : ""}
+  ${noPrice.length ? `<div class="notice warn">אין מחירים ל: ${noPrice.map(c => esc(c.name)).join(", ")}. עד שיוגדרו מחירים, האפשרות לא תוצג לנרשמים. עדכון ב"ניהול מערכת ← מחירון".</div>` : ""}
+<div class="spread small muted" style="margin-bottom:8px"><span>הנתונים מתעדכנים אוטומטית כל דקה. עודכן לאחרונה: ${S.lastSync ? new Date(S.lastSync).toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit" }) : "—"}</span><span class="row">${can("reports") ? `<button class="btn sm" id="repNow">דוח מיידי · מנויים והכנסות</button>` : ""}<button class="btn ghost sm" id="syncNow">רענון</button></span></div>
+  <div class="tiles">
+    <div class="tile"><div class="n">${ms.length}</div><div class="l">מנויים פעילים</div></div>
+    <div class="tile"><div class="n">${persons}</div><div class="l">נפשות במנויים</div></div>
+    ${can("reports") ? `<div class="tile"><div class="n">${ils(online + cash + card)}</div><div class="l">סה"כ הכנסות</div></div>
+    <div class="tile"><div class="n">${ils(online)}</div><div class="l">קישור / העברה</div></div>
+    <div class="tile"><div class="n">${ils(cash)}</div><div class="l">מזומן</div></div>
+    <div class="tile"><div class="n">${ils(card)}</div><div class="l">אשראי במסוף</div></div>` : ""}
+    <div class="tile" style="${unpaid.length ? "border-color:var(--warn)" : ""}"><div class="n" style="${unpaid.length ? "color:var(--warn)" : ""}">${unpaid.length}</div><div class="l">ממתינים לתשלום${can("reports") && unpaid.length ? ` · ${ils(unpaidSum)}` : ""}</div></div>
+    <div class="tile" style="${pend ? "border-color:var(--warn)" : ""}"><div class="n" style="${pend ? "color:var(--warn)" : ""}">${pend}</div><div class="l">ממתינים לאישור מסמך</div></div></div>
+  <h3>לפי סוג מנוי</h3>
+  ${rows.length ? `<div class="tablewrap"><table class="data" style="min-width:0"><tr><th>מנוי</th><th>סוג חבר</th><th>מנויים</th><th>נפשות</th>${can("reports") ? "<th>הכנסות</th>" : ""}</tr>
+  ${rows.map(r => `<tr><td>${esc(r.plan)}</td><td>${esc(r.cat)}</td><td class="num">${r.n}</td><td class="num">${r.p}</td>${can("reports") ? `<td class="num">${ils(r.amt)}</td>` : ""}</tr>`).join("")}</table></div>`
+  : `<div class="notice info">עוד אין מנויים. רישומים מהאתר או מ"רישום בקופה" יופיעו כאן.</div>`}`;
+}
+
+/* ---- instant report: members and income, cash vs credit ---- */
+function reportData(from, to) {
+  const inRange = iso => { if (!iso) return false; const d = iso.slice(0, 10); return (!from || d >= from) && (!to || d <= to); };
+  const all = S.members.filter(m => m.status !== "cancelled" && m.status !== "rejected");
+  const regs = all.filter(m => inRange(m.createdAt));
+  const paid = all.filter(m => m.payment && m.payment.paidAt && Number(m.payment.amount) > 0 && inRange(m.payment.paidAt));
+  const byMethod = {}; paid.forEach(m => { const k = m.payment.method; byMethod[k] = byMethod[k] || { n: 0, amt: 0 }; byMethod[k].n++; byMethod[k].amt += Number(m.payment.amount) || 0; });
+  const g = k => byMethod[k] || { n: 0, amt: 0 };
+  const credit = { n: g("desk_card").n + g("pay_link").n + g("online_card").n, amt: g("desk_card").amt + g("pay_link").amt + g("online_card").amt };
+  const total = paid.reduce((s, m) => s + (Number(m.payment.amount) || 0), 0);
+  const byPlan = {}; regs.forEach(m => { const k = m.planName + "|" + m.catName; byPlan[k] = byPlan[k] || { plan: m.planName, cat: m.catName, n: 0, p: 0, sol: 0, due: 0 }; const r = byPlan[k]; r.n++; r.p += m.persons || 1; r.sol += (m.soldiers || []).length; r.due += Number(m.price) || 0; });
+  const byAdmin = {}; paid.forEach(m => { const k = m.payment.paidBy || m.createdBy || "self"; byAdmin[k] = byAdmin[k] || { n: 0, cash: 0, credit: 0, other: 0 }; const r = byAdmin[k]; r.n++;
+    const a = Number(m.payment.amount) || 0; if (m.payment.method === "desk_cash") r.cash += a; else if (["desk_card", "pay_link", "online_card"].includes(m.payment.method)) r.credit += a; else r.other += a; });
+  const unpaid = all.filter(m => m.status === "pending_payment");
+  return { regs, paid, byMethod, g, credit, total, byPlan: Object.values(byPlan).sort((a, b) => b.n - a.n), byAdmin, unpaid,
+    persons: regs.reduce((s, m) => s + (m.persons || 1), 0), soldiers: regs.reduce((s, m) => s + (m.soldiers || []).length, 0),
+    pendingDocs: all.filter(m => m.status === "pending_approval" || m.status === "paid_pending" || solPending(m)).length };
+}
+function reportHtml(from, to) {
+  const d = reportData(from, to), st = S.settings || {};
+  const pct = a => d.total ? Math.round(a / d.total * 100) + "%" : "—";
+  const period = from || to ? `${from ? fmtDay(from) : "תחילת העונה"} – ${to ? fmtDay(to) : "היום"}` : "כל העונה";
+  const row = (label, x, cls = "") => `<tr class="${cls}"><td>${label}</td><td class="num">${x.n}</td><td class="num">${ils(x.amt)}</td><td class="num">${pct(x.amt)}</td></tr>`;
+  return `<div class="report" dir="rtl">
+    <div class="spread"><div><h4>${esc(st.orgName || "בריכת כפר האורנים")}</h4><div class="small">דוח מנויים והכנסות · ${esc(st.season || "")}</div></div>
+      <div style="text-align:left" class="small">תקופה: <b>${period}</b><br>הופק: ${fmtDate(new Date().toISOString())}<br>על ידי: ${esc(S.admin?.name || "")}</div></div>
+    <table class="rep-sum"><tr>
+      <td><div class="n">${d.regs.length}</div><div class="l">מנויים (משפחות)</div></td>
+      <td><div class="n">${d.persons}</div><div class="l">נפשות</div></td>
+      <td><div class="n">${d.soldiers}</div><div class="l">חיילים (שירות חובה בלבד) ללא חיוב</div></td>
+      <td><div class="n">${ils(d.total)}</div><div class="l">סה"כ הכנסות</div></td>
+      <td><div class="n">${d.unpaid.length}</div><div class="l">ממתינים לתשלום · ${ils(d.unpaid.reduce((s, m) => s + (Number(m.price) || 0), 0))}</div></td></tr></table>
+    <h5>הכנסות לפי אמצעי תשלום</h5>
+    <table class="rep"><thead><tr><th>אמצעי תשלום</th><th>תשלומים</th><th>סכום</th><th>מהסה"כ</th></tr></thead><tbody>
+      ${row("אשראי במסוף", d.g("desk_card"))}${row("אשראי בקישור לתשלום", d.g("pay_link"))}${d.g("online_card").n ? row("אשראי באתר", d.g("online_card")) : ""}
+      ${row("<b>סה\"כ אשראי</b>", d.credit, "sub")}
+      ${row("<b>מזומן</b>", d.g("desk_cash"), "sub")}
+      ${d.g("transfer").n ? row("העברה בנקאית", d.g("transfer")) : ""}
+      ${row("<b>סה\"כ</b>", { n: d.paid.length, amt: d.total }, "tot")}</tbody></table>
+    <h5>לפי סוג מנוי</h5>
+    ${d.byPlan.length ? `<table class="rep"><thead><tr><th>מנוי</th><th>סוג חבר</th><th>מנויים</th><th>נפשות</th><th>מתוכם חיילים (שירות חובה בלבד)</th><th>לפי מחירון</th></tr></thead><tbody>
+      ${d.byPlan.map(r => `<tr><td>${esc(r.plan)}</td><td>${esc(r.cat)}</td><td class="num">${r.n}</td><td class="num">${r.p}</td><td class="num">${r.sol}</td><td class="num">${ils(r.due)}</td></tr>`).join("")}
+      <tr class="tot"><td><b>סה"כ</b></td><td></td><td class="num">${d.regs.length}</td><td class="num">${d.persons}</td><td class="num">${d.soldiers}</td><td class="num">${ils(d.byPlan.reduce((s, r) => s + r.due, 0))}</td></tr></tbody></table>` : `<p class="small">אין רישומים בתקופה.</p>`}
+    <h5>קבלת כספים לפי מנהל (להתאמת קופה)</h5>
+    ${Object.keys(d.byAdmin).length ? `<table class="rep"><thead><tr><th>מנהל</th><th>תשלומים</th><th>מזומן</th><th>אשראי</th><th>אחר</th><th>סה"כ</th></tr></thead><tbody>
+      ${Object.entries(d.byAdmin).map(([id, r]) => `<tr><td>${esc(adminName(id === "self" ? null : id))}</td><td class="num">${r.n}</td><td class="num">${ils(r.cash)}</td><td class="num">${ils(r.credit)}</td><td class="num">${ils(r.other)}</td><td class="num">${ils(r.cash + r.credit + r.other)}</td></tr>`).join("")}</tbody></table>` : `<p class="small">אין תשלומים בתקופה.</p>`}
+    <p class="small" style="margin-top:12px;color:#5b7680">הכנסות לפי תאריך רישום התשלום; מנויים ונפשות לפי תאריך הרישום. לא כולל מנויים שבוטלו או נדחו.${d.pendingDocs ? ` ${d.pendingDocs} רישומים ממתינים לאימות מסמך.` : ""}</p></div>`;
+}
+function openReport() {
+  const controls = `<span class="row small rep-ctl"><label>מתאריך <input type="date" id="rpFrom"></label><label>עד תאריך <input type="date" id="rpTo"></label>
+    <button type="button" class="btn ghost sm" id="rpToday">היום</button><button type="button" class="btn ghost sm" id="rpAll">כל העונה</button></span>`;
+  openPrintPreview({ title: "דוח מנויים והכנסות", html: reportHtml("", ""), controls,
+    pdf: html => adminCall("api_reportPdf", "דוח מנויים והכנסות " + new Date().toISOString().slice(0, 10), html),
+    onControls: (v, set) => { const upd = () => set(reportHtml($("#rpFrom", v).value, $("#rpTo", v).value));
+      $("#rpFrom", v).onchange = upd; $("#rpTo", v).onchange = upd;
+      $("#rpToday", v).onclick = () => { const t = new Date().toISOString().slice(0, 10); $("#rpFrom", v).value = t; $("#rpTo", v).value = t; upd(); };
+      $("#rpAll", v).onclick = () => { $("#rpFrom", v).value = ""; $("#rpTo", v).value = ""; upd(); }; } });
+}
+
+/* ---- members ---- */
+function filteredMembers() {
+  const f = S.filters, q = f.q.trim().toLowerCase();
+  return S.members.filter(m => {
+    if (f.status === "sol_pending" ? !solPending(m) : (f.status !== "all" && m.status !== f.status)) return false; if (f.type !== "all" && m.catId !== f.type) return false; if (!q) return true;
+    return [m.primary?.first, m.primary?.last, m.primary?.id, m.primary?.phone, m.spouse?.first, m.spouse?.id, ...(m.extras || []).flatMap(c => [c.first, c.id]), ...(m.soldiers || []).flatMap(c => [c.first, c.id]), m.payment?.receiptNo, m.payment?.externalReceipt].join(" ").toLowerCase().includes(q);
+  }).sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+}
+function payLabel(m) {
+  const p = m.payment || {};
+  if (m.status === "pending_payment") return `לתשלום: ${ils(m.price)}`;
+  if (p.method === "free") return "ללא תשלום";
+  return [PAY_METHOD[p.method] || "", p.ref ? `אישור ${esc(p.ref)}` : "", p.externalReceipt ? `קבלה ידנית ${esc(p.externalReceipt)}` : "", p.receiptNo ? `קבלה ${p.receiptNo}` : ""].filter(Boolean).join(" · ");
+}
+function membersHtml() {
+  const list = filteredMembers();
+  return `<div class="row" style="margin-bottom:10px">
+    <input type="text" id="fq" placeholder="חיפוש לפי שם, ת&quot;ז, טלפון או מספר קבלה" value="${esc(S.filters.q)}" style="flex:1;min-width:220px">
+    <select id="fs"><option value="all">כל הסטטוסים</option><option value="sol_pending" ${S.filters.status === "sol_pending" ? "selected" : ""}>חייל ממתין לאימות</option>${Object.entries(STATUS).map(([k, v]) => `<option value="${k}" ${S.filters.status === k ? "selected" : ""}>${v[0]}</option>`).join("")}</select>
+    <select id="ft"><option value="all">כל סוגי החברים</option>${(S.settings?.categories || []).map(c => `<option value="${c.id}" ${S.filters.type === c.id ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select>
+    ${can("reports") ? `<button class="btn ghost sm" id="csv">ייצוא לאקסל</button>` : ""}${S.links?.sheet ? `<a class="btn ghost sm" href="${esc(S.links.sheet)}" target="_blank" rel="noopener">פתיחה בגוגל שיטס</a>` : ""}</div>
+  <div class="small muted" style="margin-bottom:6px">${list.length} רישומים</div>
+  ${list.length ? `<div class="tablewrap"><table class="data"><tr><th>בעל/ת המנוי</th><th>ת"ז</th><th>טלפון</th><th>סוג חבר</th><th>מנוי</th><th>נפשות</th><th>סכום</th><th>סטטוס</th><th>תשלום</th><th>הוזן על ידי</th><th>תאריך</th></tr>
+  ${list.map(m => `<tr class="click" data-mid="${m.id}"><td>${esc(m.primary?.first + " " + m.primary?.last)}</td><td class="num">${esc(m.primary?.id)}</td><td class="num">${esc(m.primary?.phone)}</td>
+    <td>${esc(m.catName)}</td><td>${esc(m.planName)}</td><td class="num">${m.persons || 1}</td><td class="num">${ils(m.payment?.amount)}</td>
+    <td><span class="pill ${STATUS[m.status]?.[1] || "info"}">${esc(STATUS[m.status]?.[0] || m.status)}</span>${solPending(m) ? ` <span class="pill warn">חייל ממתין לאימות</span>` : ""}</td><td class="small">${payLabel(m)}</td>
+    <td class="small">${esc(adminName(m.createdBy))}</td><td class="num small">${fmtDate(m.createdAt)}</td></tr>`).join("")}</table></div>` : `<div class="notice info">אין רישומים שתואמים לסינון.</div>`}`;
+}
+function bindMembers() {
+  $("#fq").oninput = e => { S.filters.q = e.target.value; renderAdminBody(); };
+  $("#fs").onchange = e => { S.filters.status = e.target.value; renderAdminBody(); };
+  $("#ft").onchange = e => { S.filters.type = e.target.value; renderAdminBody(); };
+  $$("[data-mid]").forEach(r => r.onclick = () => openMember(r.dataset.mid));
+  const c = $("#csv"); if (c) c.onclick = exportCsv;
+}
+function docLink(doc, label) {
+  if (!doc?.fileId) return ""; const isImg = !(doc.type || "").includes("pdf");
+  return `<button type="button" class="doc" data-view="${doc.fileId}" data-kind="${isImg ? "img" : "pdf"}" data-label="${esc(label)}" title="הצגה בגודל מלא">
+    ${isImg ? `<img data-file="${doc.fileId}" alt="${esc(label)}">` : `<span class="pdfthumb">PDF</span>`}<span class="small">${esc(label)} · הצגה</span></button>`;
+}
+/* in-app document viewer: shows the scan on screen, no download */
+function openViewer(fileId, kind, label) {
+  const v = document.createElement("div"); v.className = "viewer"; v.setAttribute("role", "dialog"); v.setAttribute("aria-modal", "true");
+  v.innerHTML = `<div class="viewer-bar"><b>${esc(label)}</b><span class="row">
+      ${kind === "img" ? `<button type="button" class="btn ghost sm" data-z="-1" aria-label="הקטנה">−</button><button type="button" class="btn ghost sm" data-z="0">התאמה למסך</button><button type="button" class="btn ghost sm" data-z="1" aria-label="הגדלה">+</button><button type="button" class="btn ghost sm" data-rot="1">סיבוב ↻</button>` : ""}
+      <button type="button" class="btn ghost sm" data-drive="1">פתיחה בגוגל דרייב</button>
+      <button type="button" class="btn sm" data-close="1">סגירה ✕</button></span></div>
+    <div class="viewer-stage">${kind === "img" ? `<img alt="${esc(label)}" class="fit"><p class="small" style="color:#fff" id="vwait">טוען…</p>` : `<div class="notice info" style="max-width:520px;margin:40px auto">קובץ PDF נפתח לתצוגה בגוגל דרייב, בלשונית חדשה. <button type="button" class="btn sm" data-drive="1">פתיחה</button></div>`}</div>`;
+  document.body.appendChild(v);
+  let zoom = 1, rot = 0, info = null; const img = v.querySelector(".viewer-stage img");
+  fetchFile(fileId).then(f => { info = f; if (img) { img.src = f.objUrl; const w = $("#vwait", v); if (w) w.remove(); } })
+    .catch(e => { const w = $("#vwait", v); if (w) w.textContent = errMsg(e); });
+  const apply = () => { if (!img) return; img.style.transform = `rotate(${rot}deg)`; img.classList.toggle("fit", zoom === 1);
+    if (zoom !== 1) { img.style.maxWidth = "none"; img.style.maxHeight = "none"; img.style.width = (img.naturalWidth * zoom * 0.5) + "px"; } else { img.style.width = ""; img.style.maxWidth = ""; img.style.maxHeight = ""; } };
+  const close = () => { v.remove(); document.removeEventListener("keydown", onKey, true); };
+  const onKey = e => { if (e.key === "Escape") { e.stopPropagation(); close(); } };
+  document.addEventListener("keydown", onKey, true);
+  v.onclick = async e => { const t = e.target.closest("button");
+    if (!t) { if (e.target === v || e.target.classList.contains("viewer-stage")) close(); return; }
+    if (t.dataset.close) close();
+    if (t.dataset.drive) { const f = info || await fetchFile(fileId).catch(() => null); if (f) window.open(f.url, "_blank"); }
+    if (t.dataset.z !== undefined) { const z = Number(t.dataset.z); zoom = z === 0 ? 1 : Math.min(6, Math.max(0.5, zoom + z * 0.5)); apply(); }
+    if (t.dataset.rot) { rot = (rot + 90) % 360; apply(); } };
+  if (img) img.ondblclick = () => { zoom = zoom === 1 ? 2.5 : 1; apply(); };
+  v.querySelector("[data-close]").focus();
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-view]"); if (b) { e.preventDefault(); openViewer(b.dataset.view, b.dataset.kind, b.dataset.label); } });
+function openMember(id) {
+  const m = S.members.find(x => x.id === id); if (!m) return; const cat = catById(m.catId);
+  const people = [["בעל/ת המנוי", m.primary], ...(m.spouse ? [["בן/בת זוג", m.spouse]] : []), ...(m.extras || []).map((c, i) => [c.rel === "ילד/ה" && c.gender ? (c.gender === "זכר" ? "ילד" : "ילדה") : c.rel || `בן משפחה ${i + 1}`, c]), ...(m.soldiers || []).map(c => [`${c.gender === "נקבה" ? "חיילת" : c.gender === "זכר" ? "חייל" : "חייל/ת"} (שירות חובה בלבד) · ${c.verified ? "אומת" : "ממתין לאימות"}`, c])];
+  const r = m.payment?.receiptNo ? S.receipts.find(x => Number(x.no) === Number(m.payment.receiptNo)) : null;
+  const pending = m.status === "pending_approval" || m.status === "paid_pending" || (m.status === "pending_payment" && cat?.approval && !m.docOk);
+  openModal(`<div class="spread"><h2>${esc(m.primary?.first + " " + m.primary?.last)}</h2><span class="pill ${STATUS[m.status]?.[1]}">${esc(STATUS[m.status]?.[0])}</span></div>
+    <p class="muted small">${esc(m.catName)} · ${esc(m.planName)} · ${esc(m.season)} · מחיר ${ils(m.price)}${m.source === "self" ? " · נרשם דרך הקישור" : ""}</p>
+    <div class="tablewrap"><table class="data" style="min-width:0"><tr><th>תפקיד</th><th>שם</th><th>ת"ז</th><th>תאריך לידה</th><th>גיל</th><th>טלפון</th></tr>
+    ${people.map(([rl, p]) => `<tr><td>${esc(rl)}</td><td>${esc(p.first + " " + p.last)}</td><td class="num">${esc(p.id || "—")}</td><td class="num">${fmtDay(p.dob)}</td><td class="num">${ageFrom(p.dob) ?? ""}</td><td class="num">${esc(p.phone || "")}</td></tr>`).join("")}</table></div>
+    <p class="small"><b>כתובת:</b> ${esc(`${m.address?.street} ${m.address?.house}, ${m.address?.city} ${m.address?.zip || ""}`)}${m.primary?.email ? ` · <b>דוא"ל:</b> ${esc(m.primary.email)}` : ""}</p>
+    <p class="small"><b>תשלום:</b> ${payLabel(m) || "—"}</p>
+    ${m.status === "pending_payment" && (can("desk") || can("editMember")) ? `<div class="notice warn"><b>ממתין לתשלום של ${ils(m.price)}.</b> אחרי שהמנוי שילם (במסוף, במזומן או בקישור), רשום כאן את התשלום.<div id="payBox" style="margin-top:8px" class="row"><button class="btn sm" id="mPay">רישום תשלום ידני</button>${S.onlinePayAdmin ? `<button class="btn ghost sm" id="mLink">קישור לתשלום באשראי</button>${m.checkoutId ? `<button class="btn ghost sm" id="mCheck">בדיקת סטטוס תשלום</button>` : ""}` : ""}</div><div id="linkBox"></div></div>` : ""}
+    <h3>מסמכים</h3><div class="docs">${docLink(m.docs?.cat, cat?.docLabel || "מסמך")}${docLink(m.docs?.sefach, "ספח ת\"ז")}${(m.soldiers || []).map(c => docLink(c.hoger, "תעודת חוגר · " + c.first)).join("")}${!m.docs?.cat && !m.docs?.sefach && !(m.soldiers || []).some(c => c.hoger) ? `<span class="muted small">לא הועלו מסמכים</span>` : ""}</div>
+    <h3>היסטוריה</h3><ul class="small">${(m.history || []).map(h => `<li>${fmtDate(h.at)} · ${esc(h.action)} · ${esc(adminName(h.by))}</li>`).join("")}</ul>
+    ${can("editMember") || can("approve") ? `<label class="f" style="margin-top:8px"><span>הערת מנהל</span><input type="text" id="mNote" value="${esc(m.adminNote || "")}"></label>` : ""}
+    <div class="fieldnote" id="err"></div>
+    <div class="row" style="margin-top:14px">
+      ${pending && can("approve") ? `<button class="btn" id="mApprove">אישור המסמך</button><button class="btn ghost" id="mReject">דחייה</button>` : ""}
+      ${solPending(m) && can("approve") ? `<button class="btn" id="mSolOk">אישור תעודות חוגר</button><button class="btn ghost" id="mSolNo">הסרת חייל/ת מהמנוי</button>` : ""}
+      ${r ? `<button class="btn ghost" id="mRec">קבלה ${r.no}</button>` : ""}
+      ${can("editMember") || can("approve") ? `<button class="btn ghost" id="mSaveNote">שמירת הערה</button>` : ""}
+      ${m.status !== "cancelled" && can("editMember") ? `<button class="btn danger" id="mCancel">ביטול מנוי</button>` : ""}
+      <button class="btn ghost" id="mClose">סגירה</button></div>`, () => {
+    $("#mClose").onclick = closeModal;
+    const act = async (action, data = {}) => { $$("#modalRoot button").forEach(b => b.disabled = true);
+      try { await adminCall("api_memberAction", m.id, action, { note: $("#mNote") ? val("mNote") : undefined, ...data }); await refreshAll(); closeModal(); toast("נשמר"); }
+      catch (e) { $("#err").textContent = errMsg(e); $$("#modalRoot button").forEach(b => b.disabled = false); } };
+    const sn = $("#mSaveNote"); if (sn) sn.onclick = () => act("note");
+    const ap = $("#mApprove"); if (ap) ap.onclick = () => act("approve");
+    const rj = $("#mReject"); if (rj) rj.onclick = () => { $("#err").innerHTML = `${m.payment?.amount ? "המנוי שולם. החזר כספי נעשה בנפרד. " : ""}רשום את סיבת הדחייה בהערה ולחץ שוב. <button class="btn danger sm" id="mReject2">אישור דחייה</button>`;
+      $("#mReject2").onclick = () => act("reject"); };
+    const so = $("#mSolOk"); if (so) so.onclick = () => act("solOk");
+    const sx = $("#mSolNo"); if (sx) sx.onclick = () => { const pendS = m.soldiers.filter(x => !x.verified);
+      $("#err").innerHTML = `לאיזה חייל/ת להסיר? ${pendS.map(x => `<button class="btn danger sm" data-rmsol="${esc(x.id)}">${esc(x.first)}</button>`).join(" ")}`;
+      $$("[data-rmsol]").forEach(b => b.onclick = () => act("solRemove", { soldierId: b.dataset.rmsol })); };
+    const ml = $("#mLink"); if (ml) ml.onclick = async () => { ml.disabled = true;
+      try { const r = await adminCall("api_payLink", m.id); const ph = String(r.phone || "").replace(/\D/g, "").replace(/^0/, "972");
+        const txt = encodeURIComponent(`שלום ${r.name}, לתשלום מנוי הבריכה (${ils(r.amount)}) בדף המאובטח: ${r.url}`);
+        $("#linkBox").innerHTML = `<div class="row" style="margin-top:8px"><input type="text" readonly value="${esc(r.url)}" id="lnkPay" style="flex:1;min-width:200px;direction:ltr"><button class="btn sm" id="cpPay">העתקה</button>${ph ? `<a class="btn sm ghost" target="_blank" rel="noopener" href="https://wa.me/${ph}?text=${txt}">שליחה בוואטסאפ</a>` : ""}</div>`;
+        $("#cpPay").onclick = async () => { const i = $("#lnkPay"); i.select(); try { await navigator.clipboard.writeText(i.value); toast("הקישור הועתק"); } catch (e) { document.execCommand("copy"); toast("הקישור הועתק"); } };
+        await refreshAll(false); }
+      catch (e) { $("#err").textContent = errMsg(e); ml.disabled = false; } };
+    const mc = $("#mCheck"); if (mc) mc.onclick = async () => { mc.disabled = true;
+      try { const r = await adminCall("api_payCheck", m.id); await refreshAll(); if (r.ok) { closeModal(); toast("התשלום אומת ונרשם"); if (r.receipt) openReceiptPreview(r.receipt); } else { $("#err").textContent = "עוד לא התקבל תשלום בקישור הזה."; mc.disabled = false; } }
+      catch (e) { $("#err").textContent = errMsg(e); mc.disabled = false; } };
+    const mp = $("#mPay"); if (mp) mp.onclick = () => {
+      $("#payBox").innerHTML = payFields({}, m.price, false) + `<button class="btn" id="mPay2">שמירת התשלום${S.settings.issueReceipts !== false ? " והפקת קבלה" : ""}</button>`;
+      $("#mPay2").onclick = async () => { const pay = readPayFields(); if (!(pay.amount >= 0)) return; $("#mPay2").disabled = true;
+        try { const res = await adminCall("api_recordPayment", m.id, pay); await refreshAll(); closeModal(); toast("התשלום נרשם"); if (res.receipt) openReceiptPreview(res.receipt); }
+        catch (e) { $("#err").textContent = errMsg(e); $("#mPay2").disabled = false; } }; };
+    const rc = $("#mRec"); if (rc) rc.onclick = () => openReceiptPreview(r);
+    const cc = $("#mCancel"); if (cc) cc.onclick = () => { $("#err").innerHTML = `ביטול המנוי לא מחזיר כסף אוטומטית. החזר כספי נעשה בנפרד.${m.payment?.receiptNo ? ` תופק קבלת ביטול לקבלה ${esc(m.payment.receiptNo)}.` : ""} <button class="btn danger sm" id="mCancel2">כן, לבטל</button>`;
+      $("#mCancel2").onclick = () => act("cancel"); };
+  });
+}
+function exportCsv() {
+  const head = ["תאריך", "סוג חבר", "מנוי", "נפשות", "שם פרטי", "שם משפחה", "ת\"ז", "טלפון", "דוא\"ל", "כתובת", "בן/בת זוג", "ת\"ז בן/בת זוג", "בני משפחה", "חיילים (שירות חובה בלבד, ללא חיוב)", "סכום", "סטטוס", "אמצעי תשלום", "מספר קבלה", "אישור עסקה / קבלה ידנית", "הערה", "הוזן על ידי"];
+  const rows = filteredMembers().map(m => [fmtDate(m.createdAt), m.catName, m.planName, m.persons, m.primary?.first, m.primary?.last, m.primary?.id, m.primary?.phone, m.primary?.email,
+    `${m.address?.street} ${m.address?.house}, ${m.address?.city}`, m.spouse ? `${m.spouse.first} ${m.spouse.last}` : "", m.spouse?.id || "",
+    (m.extras || []).map(c => `${c.first} ${c.last} (${c.id ? c.id + ", " : ""}${c.gender ? c.gender + ", " : ""}גיל ${ageFrom(c.dob)})`).join("; "), (m.soldiers || []).map(c => `${c.first} ${c.last} (${c.id}${c.gender ? ", " + c.gender : ""}${c.verified ? "" : ", ממתין לאימות"})`).join("; "), m.payment?.amount || 0, STATUS[m.status]?.[0] || m.status,
+    PAY_METHOD[m.payment?.method] || "", m.payment?.receiptNo || "", [m.payment?.ref, m.payment?.externalReceipt].filter(Boolean).join(" · "), m.payment?.note || m.adminNote || "", adminName(m.createdBy)]);
+  const csv = "﻿" + [head, ...rows].map(r => r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\r\n");
+  saveFile(`pool-members-${new Date().toISOString().slice(0, 10)}.csv`, csv, "text/csv;charset=utf-8");
+}
+
+/* ---- receipts ---- */
+function receiptsHtml() {
+  const list = [...S.receipts].sort((a, b) => Number(b.no) - Number(a.no)); const total = list.reduce((s, r) => s + (Number(r.amount) || 0), 0);
+  return `<div class="notice info">קבלות שהמערכת הפיקה, במספור רץ. לחיצה על שורה פותחת תצוגה מקדימה להדפסה.</div>
+  <div class="small muted" style="margin-bottom:6px">${list.length} קבלות · ${ils(total)}</div>
+  ${list.length ? `<div class="tablewrap"><table class="data"><tr><th>מס' קבלה</th><th>תאריך</th><th>התקבל מאת</th><th>עבור</th><th>סכום</th><th>אמצעי</th><th></th></tr>
+  ${list.map(r => `<tr class="click" data-rno="${r.no}"><td class="num"><b>${r.no}</b></td><td class="num">${fmtDate(r.issuedAt)}</td><td>${esc(r.payer)}</td><td>${esc(r.item)}</td><td class="num">${ils(r.amount)}</td><td class="small">${esc(r.method)}</td><td>${r.cancelled ? `<span class="pill bad">בוטלה</span> ` : ""}${r.cancelsNo ? `<span class="pill info">ביטול לקבלה ${esc(r.cancelsNo)}</span> ` : ""}${r.test ? `<span class="pill warn">ניסיון</span>` : ""}</td></tr>`).join("")}</table></div>`
+  : `<div class="notice info">עוד לא הופקו קבלות.</div>`}`;
+}
+function bindReceipts() { $$("[data-rno]").forEach(r => r.onclick = () => showReceipt(S.receipts.find(x => String(x.no) === r.dataset.rno))); }
+function showReceipt(r) { openReceiptPreview(r); }
+
+/* ============ SYSTEM (head admin tables) ============ */
+function renderSystem(host) {
+  const allowed = SYS_TABS.filter(t => canTab(t[2])); if (!allowed.find(t => t[0] === S.sysTab)) S.sysTab = allowed[0]?.[0];
+  host.innerHTML = `<div class="subtabs">${allowed.map(([k, l]) => `<button aria-selected="${S.sysTab === k}" data-sys="${k}">${l}</button>`).join("")}</div><div id="sysBody"></div>`;
+  $$("[data-sys]", host).forEach(b => b.onclick = () => guardLeave(() => { S.sysTab = b.dataset.sys; renderSystem(host); navRecord(); }));
+  const sb = $("#sysBody");
+  ({ prices: sysPrices, cats: sysCats, opts: sysOpts, admins: sysAdmins, backup: sysBackup })[S.sysTab]?.(sb);
+}
+async function saveSettings(patch, msg) {
+  try { S.settings = await adminCall("api_saveSettings", patch); toast(msg || "נשמר"); return true; }
+  catch (e) { const n = $("#err"); if (n) n.textContent = errMsg(e); else toast(errMsg(e)); return false; }
+}
+const stamp = () => S.settings?.updatedAt ? `<span class="small muted">עודכן ${fmtDate(S.settings.updatedAt)} · ${esc(adminName(S.settings.updatedBy))}</span>` : "";
+
+/* ---- price table: plans × categories ---- */
+function sysPrices(host, draft) {
+  const plans = draft || S.settings.plans.map(p => ({ ...p, prices: { ...p.prices } }));
+  const cats = S.settings.categories.filter(c => c.active);
+  const head = cats.map(c => `<th class="perm-head">${esc(c.name)}<br><span class="small">${c.priceMode === "table" ? "₪" : c.priceMode === "free" ? "ללא תשלום" : `${c.discountPct}% הנחה מ${esc(catName(c.discountFrom))}`}</span></th>`).join("");
+  host.innerHTML = `<p class="muted small">טבלת המחירים: שורה לכל סוג מנוי, עמודה לכל סוג חבר. מחירים של סוגי חבר בהנחה או ללא תשלום מחושבים אוטומטית. מנוי שמחירו 0 לא יוצג לנרשמים. מנויים שכבר נרשמו שומרים את המחיר ששילמו.</p>
+  <div class="tablewrap"><table class="edit"><thead><tr><th>שם המנוי</th><th>מבוגרים</th><th>בני משפחה</th>${head}<th>פעיל</th><th></th></tr></thead><tbody>
+  ${plans.map((p, i) => `<tr data-pi="${i}"><td><input type="text" data-f="name" value="${esc(p.name)}" style="min-width:120px"></td>
+    <td><select data-f="adults"><option value="1" ${p.adults === 1 ? "selected" : ""}>1</option><option value="2" ${p.adults === 2 ? "selected" : ""}>2</option></select></td>
+    <td><input type="number" min="0" max="12" data-f="extra" value="${p.extra}" style="width:64px"></td>
+    ${cats.map(c => c.priceMode === "table" ? `<td><input type="number" min="0" data-price="${c.id}" value="${p.prices?.[c.id] || ""}" placeholder="0"></td>`
+      : `<td class="c num muted" data-calc="${c.id}">${ils(priceFor(p, c))}</td>`).join("")}
+    <td class="c"><input type="checkbox" data-f="active" ${p.active ? "checked" : ""}></td>
+    <td><button type="button" class="btn ghost sm" data-del="${i}" ${S.members.some(m => m.planId === p.id) ? `disabled title="יש מנויים במנוי הזה. אפשר לכבות אותו במקום למחוק."` : ""}>מחיקה</button></td></tr>`).join("")}
+  </tbody></table></div>
+  <div class="row" style="margin-top:8px"><button type="button" class="btn ghost sm" id="addPlan">+ הוספת שורת מנוי</button></div>
+  <div class="fieldnote" id="err"></div>
+  <div class="savebar">${stamp()}<button class="btn ghost" id="undo">ביטול שינויים</button><button class="btn" id="saveP">שמירת המחירון</button></div>`;
+  const read = () => $$("[data-pi]", host).map(tr => { const p = plans[Number(tr.dataset.pi)]; const g = f => tr.querySelector(`[data-f="${f}"]`);
+    const prices = { ...p.prices }; $$("[data-price]", tr).forEach(inp => { prices[inp.dataset.price] = Math.max(0, Number(inp.value) || 0); });
+    return { ...p, name: g("name").value.trim(), adults: Number(g("adults").value), extra: Math.max(0, Number(g("extra").value) || 0), active: g("active").checked, prices }; });
+  host.oninput = e => { const tr = e.target.closest("[data-pi]"); if (!tr) return; tr.classList.add("dirty");
+    const p = read()[Number(tr.dataset.pi)]; $$("[data-calc]", tr).forEach(td => { td.textContent = ils(priceFor(p, catById(td.dataset.calc))); }); };
+  host.onchange = host.oninput;
+  $("#addPlan").onclick = () => { const d = read(); d.push({ id: "p" + uid(), name: "מנוי חדש", adults: 2, extra: 0, active: true, prices: {} }); sysPrices(host, d); };
+  $$("[data-del]", host).forEach(b => b.onclick = () => { const d = read(); d.splice(Number(b.dataset.del), 1); sysPrices(host, d); });
+  $("#undo").onclick = () => sysPrices(host);
+  $("#saveP").onclick = async () => { const d = read(); if (d.some(p => !p.name)) { $("#err").textContent = "לכל שורה צריך שם."; return; }
+    await saveSettings({ plans: d }, "המחירון נשמר"); sysPrices(host); };
+}
+
+/* ---- membership categories ---- */
+function sysCats(host, draft) {
+  const cats = draft || S.settings.categories.map(c => ({ ...c, plans: [...(c.plans || [])] }));
+  const tableCats = cats.filter(c => c.priceMode === "table");
+  const plans = S.settings.plans;
+  host.innerHTML = `<p class="muted small">סוגי החברות שהנרשם בוחר בשלב הראשון. לכל סוג אפשר לקבוע איך מחושב המחיר, אם נדרש מסמך, אם המנוי מחכה לאישור, ואילו מנויים פתוחים לו.</p>
+  <div class="tablewrap"><table class="edit"><thead><tr><th>שם</th><th>תיאור לנרשם</th><th>חישוב מחיר</th><th>הנחה</th><th>מסמך נדרש</th><th>אישור מנהל</th><th>מנויים פתוחים</th><th>פעיל</th><th></th></tr></thead><tbody>
+  ${cats.map((c, i) => `<tr data-ci="${i}">
+    <td><input type="text" data-f="name" value="${esc(c.name)}" style="min-width:130px"></td>
+    <td><input type="text" data-f="desc" value="${esc(c.desc || "")}" style="min-width:170px"></td>
+    <td><select data-f="priceMode"><option value="table" ${c.priceMode === "table" ? "selected" : ""}>מחירון משלו</option><option value="discount" ${c.priceMode === "discount" ? "selected" : ""}>הנחה מסוג אחר</option><option value="free" ${c.priceMode === "free" ? "selected" : ""}>ללא תשלום</option></select></td>
+    <td style="white-space:nowrap">${c.priceMode === "discount" ? `<input type="number" data-f="discountPct" min="0" max="100" value="${c.discountPct || 0}" style="width:60px">% מ־
+      <select data-f="discountFrom">${tableCats.filter(t => t.id !== c.id).map(t => `<option value="${t.id}" ${c.discountFrom === t.id ? "selected" : ""}>${esc(t.name)}</option>`).join("")}</select>` : `<span class="muted small">—</span>`}</td>
+    <td style="white-space:nowrap"><input type="checkbox" data-f="docRequired" ${c.docRequired ? "checked" : ""}> <input type="text" data-f="docLabel" value="${esc(c.docLabel || "")}" placeholder="שם המסמך" style="width:120px"></td>
+    <td class="c"><input type="checkbox" data-f="approval" ${c.approval ? "checked" : ""}></td>
+    <td><details class="plans-pick"><summary>${c.plans?.length ? `${c.plans.length} מנויים` : "כל המנויים"}</summary><div class="pp">${plans.map(p => `<label><input type="checkbox" data-plan="${p.id}" ${c.plans?.includes(p.id) ? "checked" : ""}> ${esc(p.name)}</label>`).join("")}</div><div class="small muted">בלי סימון = כל המנויים</div></details></td>
+    <td class="c"><input type="checkbox" data-f="active" ${c.active ? "checked" : ""}></td>
+    <td><button type="button" class="btn ghost sm" data-del="${i}" ${c.builtin || S.members.some(m => m.catId === c.id) ? `disabled title="סוג בסיסי או סוג שיש בו מנויים. אפשר לכבות אותו."` : ""}>מחיקה</button></td></tr>`).join("")}
+  </tbody></table></div>
+  <div class="row" style="margin-top:8px"><button type="button" class="btn ghost sm" id="addCat">+ הוספת סוג חברות</button></div>
+  <div class="fieldnote" id="err"></div>
+  <div class="savebar">${stamp()}<button class="btn ghost" id="undo">ביטול שינויים</button><button class="btn" id="saveC">שמירת סוגי החברות</button></div>`;
+  const read = () => $$("[data-ci]", host).map(tr => { const c = cats[Number(tr.dataset.ci)]; const g = f => tr.querySelector(`[data-f="${f}"]`);
+    return { ...c, name: g("name").value.trim(), desc: g("desc").value.trim(), priceMode: g("priceMode").value,
+      discountPct: g("discountPct") ? Math.min(100, Math.max(0, Number(g("discountPct").value) || 0)) : c.discountPct || 0,
+      discountFrom: g("discountFrom") ? g("discountFrom").value : (c.discountFrom || tableCats[0]?.id || ""),
+      docRequired: g("docRequired").checked, docLabel: g("docLabel").value.trim(), approval: g("approval").checked, active: g("active").checked,
+      plans: $$("[data-plan]", tr).filter(x => x.checked).map(x => x.dataset.plan) }; });
+  host.onchange = e => { const tr = e.target.closest("[data-ci]"); if (tr) tr.classList.add("dirty"); if (e.target.dataset.f === "priceMode") sysCats(host, read()); };
+  $("#addCat").onclick = () => { const d = read(); d.push({ id: "k" + uid(), name: "סוג חדש", desc: "", priceMode: "table", discountFrom: "", discountPct: 0, docRequired: false, docLabel: "", approval: false, plans: [], active: false }); sysCats(host, d); };
+  $$("[data-del]", host).forEach(b => b.onclick = () => { const d = read(); d.splice(Number(b.dataset.del), 1); sysCats(host, d); });
+  $("#undo").onclick = () => sysCats(host);
+  $("#saveC").onclick = async () => { const d = read();
+    if (d.some(c => !c.name)) { $("#err").textContent = "לכל סוג צריך שם."; return; }
+    if (d.some(c => c.docRequired && !c.docLabel)) { $("#err").textContent = "כשמסמך נדרש, כתוב את שם המסמך (למשל: תעודת נכה)."; return; }
+    if (d.some(c => c.priceMode === "discount" && !d.find(t => t.id === c.discountFrom && t.priceMode === "table"))) { $("#err").textContent = "הנחה חייבת להיות ממחירון של סוג עם \"מחירון משלו\"."; return; }
+    await saveSettings({ categories: d }, "סוגי החברות נשמרו"); sysCats(host); };
+}
+
+/* ---- registration & receipt options ---- */
+function sysOpts(host) {
+  const st = S.settings;
+  host.innerHTML = `<div class="grid">
+    <label class="f"><span>שם העונה</span><input type="text" id="o_season" value="${esc(st.season || "")}"></label>
+    <label class="f"><span>הרישום העצמי</span><select id="o_open"><option value="1" ${st.regOpen !== false ? "selected" : ""}>פתוח</option><option value="0" ${st.regOpen === false ? "selected" : ""}>סגור</option></select></label>
+    <label class="f"><span>הודעה כשהרישום סגור</span><input type="text" id="o_closed" value="${esc(st.closedMsg || "")}"></label>
+    <label class="f"><span>ספח ת"ז כשיש ילדים</span><select id="o_sefach"><option value="1" ${st.requireSefach !== false ? "selected" : ""}>חובה</option><option value="0" ${st.requireSefach === false ? "selected" : ""}>רשות</option></select></label>
+    <label class="f"><span>צירוף חיילים (שירות חובה בלבד) למשפחה</span><select id="o_sol"><option value="1" ${st.soldierEnabled !== false ? "selected" : ""}>פעיל · ללא חיוב</option><option value="0" ${st.soldierEnabled === false ? "selected" : ""}>כבוי</option></select></label>
+    <label class="f"><span>מספר חיילים (שירות חובה בלבד) מרבי למשפחה</span><input type="number" id="o_maxsol" min="1" max="10" value="${st.maxSoldiers || 3}"></label>
+    <label class="f"><span>קבלה ממוספרת על כל תשלום</span><select id="o_issue"><option value="1" ${st.issueReceipts !== false ? "selected" : ""}>המערכת מפיקה קבלה</option><option value="0" ${st.issueReceipts === false ? "selected" : ""}>לא, רק רישום התשלום</option></select></label>
+    <label class="f"><span>מספר קבלה ראשון</span><input type="number" id="o_rstart" min="1" value="${st.receiptStart || 1001}"></label>
+    <label class="f"><span>בדיקת ת"ז וטלפון</span><select id="o_relax"><option value="0" ${st.relaxValidation === false ? "selected" : ""}>פעילה (ספרת ביקורת ופורמט נייד)</option><option value="1" ${st.relaxValidation !== false ? "selected" : ""}>כבויה, למצב בדיקה בלבד</option></select></label>
+    <label class="f"><span>סליקה באתר</span><select id="o_pay" disabled><option>עוד לא מחוברת · חיבור לוריפון בשלב הבא</option></select></label></div>
+  <label class="f" style="margin-top:10px"><span>הודעה לנרשם שעוד לא שילם (איך משלמים) · מוצגת רק אחרי שליחת הרישום ולא למי ששילם</span><textarea id="o_payinst" rows="2">${esc(st.payInstructions || "")}</textarea></label>
+  ${isSuper() ? `<h3>סליקה באשראי באתר (וריפון)</h3><div id="vfBox" class="small muted">טוען…</div>` : ""}
+  <h3>פרטים בקבלה</h3><div class="grid">
+    <label class="f"><span>שם הגוף המנפיק</span><input type="text" id="o_org" value="${esc(st.orgName || "")}"></label>
+    <label class="f"><span>מספר עמותה (ע"ר) / כתובת / טלפון</span><input type="text" id="o_orgd" value="${esc(st.orgDetails || "")}" placeholder="ע&quot;ר 58-XXXXXXX · כפר האורנים · 08-XXXXXXX"></label>
+    <label class="f"><span>שורת סיום</span><input type="text" id="o_foot" value="${esc(st.receiptFooter || "")}"></label></div>
+  <label class="f" style="margin-top:10px"><span>נוסח ההצהרה שהנרשם מאשר</span><textarea id="o_terms" rows="2">${esc(st.terms || "")}</textarea></label>
+  <div class="savebar">${stamp()}<button class="btn" id="saveO">שמירה</button></div>`;
+  $("#saveO").onclick = async () => { await saveSettings({ season: val("o_season"), regOpen: val("o_open") === "1", closedMsg: val("o_closed"), requireSefach: val("o_sefach") === "1",
+    issueReceipts: val("o_issue") === "1", payInstructions: val("o_payinst"), soldierEnabled: val("o_sol") === "1", maxSoldiers: Math.max(1, Number(val("o_maxsol")) || 3), relaxValidation: val("o_relax") === "1", receiptStart: Number(val("o_rstart")) || 1001, orgName: val("o_org"), orgDetails: val("o_orgd"), receiptFooter: val("o_foot"), terms: val("o_terms") }); sysOpts(host); updateHeader(); };
+  host.insertAdjacentHTML("beforeend", `<div class="fieldnote" id="err"></div>`);
+  if (isSuper()) loadVfBox();
+}
+
+async function loadVfBox() {
+  const box = $("#vfBox"); if (!box) return; let c;
+  try { c = await adminCall("api_vfGet"); } catch (e) { box.textContent = errMsg(e); return; }
+  box.className = "";
+  box.innerHTML = `<p class="small muted">פרטי החיבור מתקבלים מוריפון (Verifone Central). הכרטיס מוקלד רק בדף המאובטח של וריפון, וממנו העסקה עוברת לשב"א. המפתח הסודי נשמר בשרת ולא מוצג שוב.</p>
+  <div class="grid">
+    <label class="f"><span>כתובת השרת של וריפון</span><input type="text" id="vf_base" value="${esc(c.base)}" placeholder="https://…verifone.cloud" style="direction:ltr"></label>
+    <label class="f"><span>מזהה משתמש API</span><input type="text" id="vf_user" value="${esc(c.user)}" style="direction:ltr"></label>
+    <label class="f"><span>מפתח API ${c.hasKey ? "(שמור · להחלפה הקלד חדש)" : ""}</span><input type="password" id="vf_key" autocomplete="new-password" placeholder="${c.hasKey ? "••••••••" : ""}" style="direction:ltr"></label>
+    <label class="f"><span>מזהה ארגון (Entity ID)</span><input type="text" id="vf_entity" value="${esc(c.entity)}" style="direction:ltr"></label>
+    <label class="f"><span>מזהה חוזה תשלום (Payment Contract)</span><input type="text" id="vf_contract" value="${esc(c.contract)}" style="direction:ltr"></label>
+    <label class="f"><span>קבלה מוריפון</span><select id="vf_receipt">${[["", "ללא (קבלה מהמערכת)"], ["SIMPLE_RECEIPT", "קבלה פשוטה"], ["FULL_RECEIPT", "קבלה מלאה"], ["INVOICE_RECEIPT", "חשבונית-קבלה"]].map(([k, l]) => `<option value="${k}" ${c.receipt === k ? "selected" : ""}>${l}</option>`).join("")}</select></label>
+    <label class="f"><span>תשלום באשראי באתר</span><select id="vf_on"><option value="0" ${!c.on ? "selected" : ""}>כבוי</option><option value="1" ${c.on ? "selected" : ""}>פעיל</option></select></label>
+  </div>
+  <div class="row" style="margin-top:8px"><button class="btn sm" id="vfSave">שמירת פרטי הסליקה</button><span class="pill ${c.ready ? "ok" : "warn"}">${c.ready ? "מחובר ופעיל" : "לא פעיל"}</span></div>
+  <div class="fieldnote" id="vfErr"></div>`;
+  $("#vfSave").onclick = async () => { const b = $("#vfSave"); b.disabled = true;
+    try { await adminCall("api_vfSave", { base: val("vf_base"), user: val("vf_user"), key: $("#vf_key").value, entity: val("vf_entity"), contract: val("vf_contract"), receipt: val("vf_receipt"), on: val("vf_on") === "1" });
+      toast("פרטי הסליקה נשמרו"); await refreshAll(false); loadVfBox(); }
+    catch (e) { $("#vfErr").textContent = errMsg(e); b.disabled = false; } };
+}
+
+async function restoreFromFile(auth, file, errEl, btn) {
+  if (!file) { errEl.textContent = "בחר קובץ גיבוי."; return; }
+  btn.disabled = true; const t0 = btn.textContent; btn.textContent = "משחזר…"; errEl.textContent = "";
+  try {
+    const txt = await file.text(); let meta; try { meta = JSON.parse(txt); } catch (e) { throw new Error("הקובץ אינו קובץ גיבוי תקין."); }
+    const n = (meta.docs || []).filter(p => String(p[0]).startsWith("members/")).length;
+    errEl.innerHTML = `מתבצע שחזור של ${n} מנויים מגיבוי מ-${esc(fmtDate(meta.exportedAt))}. זה יכול לקחת דקה…`;
+    const r = await call("api_restore", auth, txt);
+    errEl.innerHTML = `<span style="color:var(--ok)">השחזור הושלם: ${r.members} מנויים ו-${r.files} מסמכים. היכנס עם שם המשתמש והסיסמה מהמערכת הקודמת.</span>`;
+    S.hasAdmins = true; S.token = null; ss("poolTok", null); setTimeout(() => render(), 2500);
+  } catch (e) { errEl.textContent = errMsg(e); btn.disabled = false; btn.textContent = t0; }
+}
+
+/* ---- admins & permissions table ---- */
+function sysAdmins(host) {
+  const rows = S.admins.slice().sort((a, b) => (a.createdAt || "").localeCompare(b.createdAt || ""));
+  const presetOf = a => a.role === "super" ? "super" : (a.preset || "custom");
+  host.innerHTML = `<p class="muted small">כל מנהל נכנס עם שם משתמש וסיסמה משלו, וכל פעולה נשמרת עם שמו. בחר תפקיד מוכן או סמן הרשאות אחת אחת. למנהל ראשי יש תמיד את כל ההרשאות, כולל ניהול מנהלים.</p>
+  <div class="tablewrap"><table class="edit"><thead><tr><th>שם</th><th>שם משתמש</th><th>תפקיד</th>${PERMS.map(p => `<th class="perm-head">${p[1]}</th>`).join("")}<th>פעיל</th><th>רישומים</th><th></th></tr></thead><tbody>
+  ${rows.map(a => { const sup = a.role === "super", me = a.id === S.admin.id; return `<tr data-aid="${a.id}">
+    <td><input type="text" data-f="name" value="${esc(a.name)}" style="min-width:110px"></td><td class="small">${esc(a.username)}</td>
+    <td><select data-f="preset" ${me ? "disabled" : ""}>${Object.entries(ROLE_PRESETS).map(([k, v]) => `<option value="${k}" ${presetOf(a) === k ? "selected" : ""}>${v.label}</option>`).join("")}</select></td>
+    ${PERMS.map(p => `<td class="c"><input type="checkbox" data-perm="${p[0]}" ${sup || (a.perms || []).includes(p[0]) ? "checked" : ""} ${sup ? "disabled" : ""}></td>`).join("")}
+    <td class="c"><input type="checkbox" data-f="active" ${a.active !== false ? "checked" : ""} ${me ? "disabled" : ""}></td>
+    <td class="c num">${S.members.filter(m => m.createdBy === a.id).length}</td>
+    <td><button type="button" class="btn ghost sm" data-pw="${a.id}">סיסמה</button></td></tr>`; }).join("")}
+  </tbody></table></div>
+  <div class="fieldnote" id="err"></div>
+  <div class="savebar"><button class="btn ghost" id="undo">ביטול שינויים</button><button class="btn" id="saveA">שמירת ההרשאות</button></div>
+  <h3>הוספת מנהל</h3><div class="grid">
+    <label class="f"><span class="req">שם מלא</span><input type="text" id="na_name"></label>
+    <label class="f"><span class="req">שם משתמש</span><input type="text" id="na_user" autocomplete="off"></label>
+    <label class="f"><span class="req">סיסמה זמנית</span><span class="pwrow"><input type="password" id="na_pass" autocomplete="new-password"><button type="button" class="btn ghost sm" data-eye="na_pass">הצגה</button></span></label>
+    <label class="f"><span>תפקיד</span><select id="na_role">${Object.entries(ROLE_PRESETS).filter(([k]) => k !== "custom").map(([k, v]) => `<option value="${k}" ${k === "cashier" ? "selected" : ""}>${v.label}</option>`).join("")}</select></label></div>
+  <div class="fieldnote" id="err2"></div><button class="btn" id="addAdm" style="margin-top:10px">הוספת מנהל</button>`;
+  host.onchange = e => { const tr = e.target.closest("[data-aid]"); if (!tr) return; tr.classList.add("dirty");
+    if (e.target.dataset.f === "preset") { const k = e.target.value; $$("[data-perm]", tr).forEach(cb => { if (k === "super") { cb.checked = true; cb.disabled = true; } else { cb.disabled = false; if (ROLE_PRESETS[k].perms) cb.checked = ROLE_PRESETS[k].perms.includes(cb.dataset.perm); } }); }
+    if (e.target.dataset.perm) { const sel = tr.querySelector('[data-f="preset"]'); const on = $$("[data-perm]", tr).filter(x => x.checked).map(x => x.dataset.perm).sort().join();
+      const m = Object.entries(ROLE_PRESETS).find(([k, v]) => k !== "super" && v.perms && [...v.perms].sort().join() === on); sel.value = m ? m[0] : "custom"; } };
+  $("#undo").onclick = () => sysAdmins(host);
+  $("#saveA").onclick = S.saveAdmins = async () => {
+    const upd = $$("[data-aid]", host).map(tr => { const preset = tr.querySelector('[data-f="preset"]').value;
+      return { id: tr.dataset.aid, name: tr.querySelector('[data-f="name"]').value.trim(), role: preset === "super" ? "super" : "admin", preset,
+        perms: $$("[data-perm]", tr).filter(x => x.checked).map(x => x.dataset.perm), active: tr.querySelector('[data-f="active"]').checked }; });
+    if (upd.some(u => !u.name)) { $("#err").textContent = "לכל מנהל צריך שם."; return false; }
+    if (!upd.some(u => u.role === "super" && u.active)) { $("#err").textContent = "חייב להישאר לפחות מנהל ראשי פעיל אחד."; return false; }
+    const changed = upd.filter(u => { const cur = S.admins.find(a => a.id === u.id); return JSON.stringify([cur.name, cur.role, cur.preset, cur.perms, cur.active !== false]) !== JSON.stringify([u.name, u.role, u.preset, u.perms, u.active]); });
+    try { if (changed.length) await adminCall("api_updateAdmins", changed); await refreshAll(false); toast("ההרשאות נשמרו"); renderAdmin(); return true; } catch (e) { $("#err").textContent = errMsg(e); return false; } };
+  $("#addAdm").onclick = async () => { const role = val("na_role");
+    const errEl = $("#err"); errEl.id = "errX"; $("#err2").id = "err";
+    let a = null; try { a = await adminCall("api_createAdmin", { name: val("na_name"), username: val("na_user"), pass: $("#na_pass").value, role: role === "super" ? "super" : "admin", preset: role, perms: ROLE_PRESETS[role].perms }); } catch (e) { $("#err").textContent = errMsg(e); }
+    $("#err").id = "err2"; errEl.id = "err"; if (a) { await refreshAll(false); toast(`${a.name} נוסף/ה כמנהל`); renderAdmin(); } };
+  $$("[data-pw]", host).forEach(b => b.onclick = () => { const a = S.admins.find(x => x.id === b.dataset.pw);
+    openModal(`<h2>סיסמה · ${esc(a.name)}</h2>${isSuper() ? `<div class="row" style="margin-bottom:12px;gap:8px;align-items:center"><span>הסיסמה הנוכחית:</span><b id="curPw" dir="auto">••••••••</b><button type="button" class="btn ghost sm" id="showCur">הצגה</button></div>` : ""}<label class="f"><span>קביעת סיסמה חדשה (8 תווים לפחות)</span><span class="pwrow"><input type="password" id="npw" autocomplete="new-password"><button type="button" class="btn ghost sm" data-eye="npw">הצגה</button></span></label><div class="fieldnote" id="err"></div>
+      <div class="row" style="margin-top:12px"><button class="btn" id="spw">שמירה</button><button class="btn ghost" id="cpw">ביטול</button></div>`, () => {
+      const sc = $("#showCur"); if (sc) sc.onclick = async () => { const el = $("#curPw");
+        if (sc.dataset.on) { el.textContent = "••••••••"; sc.textContent = "הצגה"; delete sc.dataset.on; return; }
+        sc.disabled = true;
+        try { const r = await adminCall("api_adminPass", a.id);
+          if (r && r.pass) { el.textContent = r.pass; sc.textContent = "הסתרה"; sc.dataset.on = "1"; }
+          else el.textContent = "עוד לא ידועה. תוצג אחרי שהמנהל ייכנס פעם אחת, או אחרי שתקבע לו כאן סיסמה חדשה."; }
+        catch (e) { el.textContent = errMsg(e); }
+        sc.disabled = false; };
+      $("#cpw").onclick = closeModal;
+      $("#spw").onclick = async () => { const p = $("#npw").value; if (p.length < 8) { $("#err").textContent = "8 תווים לפחות."; return; }
+        try { await adminCall("api_setPassword", a.id, p); closeModal(); toast("הסיסמה עודכנה"); } catch (e) { $("#err").textContent = errMsg(e); } }; }); });
+}
+
+/* ---- backup ---- */
+function sysBackup(host) {
+  const url = S.links?.url || "", adminUrl = url ? url + "?page=admin" : "";
+  host.innerHTML = `<h2>קישור לרישום</h2>
+  <p class="muted small">את הקישור הזה שולחים למנויים בוואטסאפ, ב-SMS או במייל. מי שנכנס דרכו רואה רק את טופס הרישום, בלי כפתור מנהלים.</p>
+  <div class="row"><input type="text" id="lnkReg" readonly value="${esc(url)}" style="flex:1;min-width:260px;direction:ltr"><button class="btn sm" data-copy="lnkReg">העתקה</button></div>
+  <h3>כניסת מנהלים</h3><p class="muted small">קישור נפרד למנהלים. אפשר לשמור אותו במועדפים בכל מחשב או טלפון.</p>
+  <div class="row"><input type="text" id="lnkAdm" readonly value="${esc(adminUrl)}" style="flex:1;min-width:260px;direction:ltr"><button class="btn sm" data-copy="lnkAdm">העתקה</button></div>
+  <h3>איפה הנתונים נשמרים</h3>
+  <p class="small">כל הרישומים נשמרים בגיליון גוגל בחשבון שלך, והמסמכים הסרוקים בתיקייה בגוגל דרייב. גוגל שומרת עותקים וגרסאות קודמות, כך שאין צורך בגיבוי ידני.</p>
+  <div class="row">${S.links?.sheet ? `<a class="btn ghost" href="${esc(S.links.sheet)}" target="_blank" rel="noopener">גיליון המנויים בגוגל שיטס</a>` : ""}${S.links?.folder ? `<a class="btn ghost" href="${esc(S.links.folder)}" target="_blank" rel="noopener">תיקיית המסמכים בגוגל דרייב</a>` : ""}</div>
+  <h3>גיבוי ושחזור</h3>
+  <p class="small">קובץ גיבוי כולל את כל הנתונים והמסמכים. אפשר לטעון אותו למערכת חדשה וריקה, והיא תתמלא מיד. הקובץ נשמר בתיקייה "גיבויים" בדרייב.</p>
+  <div class="row"><button class="btn" id="bkNow">יצירת קובץ גיבוי</button><span class="small muted" id="bkInfo">${S.backupAt ? "גיבוי אחרון: " + fmtDate(S.backupAt) : ""}</span></div>
+  <div class="fieldnote" id="bkErr"></div>
+  ${isSuper() ? `<details style="margin-top:10px"><summary class="small">שחזור מקובץ גיבוי למערכת הזו (מחליף את כל הנתונים)</summary>
+    <div class="row" style="margin-top:8px"><input type="file" id="rs_file2" accept=".json,application/json"><button class="btn danger sm" id="rsGo2">שחזור</button></div><div class="fieldnote" id="rsErr2"></div></details>` : ""}
+  <div class="notice warn" style="margin-top:14px">הגיליון, התיקייה וקובצי הגיבוי כוללים מספרי זהות וצילומי מסמכים. אל תשתף אותם עם אנשים שלא צריכים אותם, והפעל אימות דו-שלבי בחשבון הגוגל.</div>`;
+  $("#bkNow").onclick = async () => { const b = $("#bkNow"); b.disabled = true; b.textContent = "יוצר גיבוי…";
+    try { const r = await adminCall("api_backup");
+      $("#bkErr").innerHTML = `<span style="color:var(--ok)">הגיבוי נשמר בדרייב: ${esc(r.name)}.</span> <a href="${esc(r.url)}" target="_blank" rel="noopener">פתיחה בדרייב</a>${r.content ? ` · <a href="#" id="bkDl">הורדה למחשב</a>` : ""}`;
+      const dl = $("#bkDl"); if (dl) dl.onclick = e => { e.preventDefault(); saveFile(r.name, r.content, "application/json"); };
+    } catch (e) { $("#bkErr").textContent = errMsg(e); } b.disabled = false; b.textContent = "יצירת קובץ גיבוי"; };
+  const rs2 = $("#rsGo2"); if (rs2) rs2.onclick = () => { if (!$("#rs_file2").files[0]) { $("#rsErr2").textContent = "בחר קובץ."; return; }
+    $("#rsErr2").innerHTML = `השחזור מחליף את כל הנתונים במערכת הזו. <button class="btn danger sm" id="rsGo3">כן, לשחזר</button>`;
+    $("#rsGo3").onclick = () => restoreFromFile({ token: S.token }, $("#rs_file2").files[0], $("#rsErr2"), rs2); };
+  $$("[data-copy]", host).forEach(b => b.onclick = async () => { const inp = $("#" + b.dataset.copy); inp.select();
+    try { await navigator.clipboard.writeText(inp.value); toast("הקישור הועתק"); } catch (e) { try { document.execCommand("copy"); toast("הקישור הועתק"); } catch (e2) { toast("סמן את הקישור והעתק ידנית"); } } });
+}
+
+boot();
+
+</script>
+</body>
+</html>
