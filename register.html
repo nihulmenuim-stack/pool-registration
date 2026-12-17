@@ -194,7 +194,7 @@ body:not(.mode-admin) #goAdmin{display:none}
   <div class="lanes" aria-hidden="true"></div>
 </header>
 <main id="app"><div class="card narrow"><p class="muted">טוען את המערכת…</p></div></main>
-<div class="local-note">בריכת כפר האורנים · רישום מנויים · גרסה 0.11</div>
+<div class="local-note">בריכת כפר האורנים · רישום מנויים · גרסה 0.17</div>
 <div id="modalRoot"></div>
 <script>
 "use strict";
@@ -202,10 +202,10 @@ body:not(.mode-admin) #goAdmin{display:none}
    בריכת כפר האורנים – מערכת רישום מנויים (גרסה מקוונת)
    הדף רץ כאפליקציית אינטרנט של Google Apps Script. הנתונים נשמרים בגוגל שיטס ובגוגל דרייב.
    ===================================================================== */
-const APP_VERSION = "0.11";
+const APP_VERSION = "0.17";
 
 /* ============ server calls ============ */
-const PUBLIC_ACTIONS = { api_public: "public", api_register: "register", api_payStart: "payStart" };
+const PUBLIC_ACTIONS = { api_public: "public", api_register: "register", api_payStart: "payStart", api_shLookup: "shLookup", api_shVerify: "shVerify" };
 function call(fn, ...args) {
   const action = PUBLIC_ACTIONS[fn];
   if (!action) return Promise.reject(new Error("הפעולה זמינה רק במערכת הניהול."));
@@ -228,7 +228,7 @@ async function refreshAll(rerender = true) {
   const d = await adminCall("api_all");
   S.settings = d.settings; S.admins = d.admins; S.members = d.members; S.receipts = d.receipts; S.links = d.links;
   S.admin = { id: d.me, name: (d.admins.find(a => a.id === d.me) || {}).name || "" };
-  S.onlinePayAdmin = !!d.onlinePay; S.backupAt = d.backupAt;
+  S.onlinePayAdmin = !!d.onlinePay; S.backupAt = d.backupAt; S.backupInfo = d.backupInfo || null; S.accessExportAt = d.accessExportAt || null; S.accessFolder = d.accessFolder || null;
   S.lastSync = Date.now();
   if (rerender && S.view === "admin") renderAdminBody();
   return d;
@@ -262,8 +262,8 @@ function defaultSettings() {
     ...[12, 6].map(k => ({ id: "k" + k, name: `כרטיסייה ${k} כניסות`, kind: "card", entries: k, adults: 1, extra: 0 }))
   ].map(p => ({ ...p, active: true, prices: {} }));
   const categories = [
-    { id: "share", name: "בעל/ת מניה", desc: "מחירון לבעלי מניות בכפר האורנים", priceMode: "table", builtin: true },
-    { id: "non", name: "לא בעל/ת מניה", desc: "תושבים ואורחים שאינם בעלי מניה", priceMode: "table", builtin: true }
+    { id: "share", name: "בעל/ת זכות למנוי מייסד", desc: "מחירון לבעלי זכות למנוי מייסד בכפר האורנים", priceMode: "table", builtin: true },
+    { id: "non", name: "לא בעל/ת זכות למנוי מייסד", desc: "תושבים ואורחים שאינם בעלי מניה", priceMode: "table", builtin: true }
   ].map(c => ({ docRequired: false, docLabel: "", approval: false, plans: [], active: true, discountFrom: "", discountPct: 0, ...c }));
   return { season: "עונת 2027", regOpen: true, closedMsg: "", requireSefach: true, payMode: "test", receiptStart: 1001,
     deskReceipt: false, orgName: "עמותת ועד מקומי כפר האורנים", orgDetails: "", receiptFooter: "",
@@ -348,7 +348,7 @@ window.addEventListener("unhandledrejection", e => showBootError(errMsg(e.reason
 async function boot() {
   S.mode = await pageMode(); S.view = S.mode;
   document.body.classList.toggle("mode-admin", S.mode === "admin");
-  try { const p = await call("api_public"); S.settings = p.settings; S.hasAdmins = p.hasAdmins; S.links = { url: p.url }; S.onlinePay = !!p.onlinePay; }
+  try { const p = await call("api_public"); S.settings = p.settings; S.hasAdmins = p.hasAdmins; S.links = { url: p.url }; S.onlinePay = !!p.onlinePay; S.shOn = !!p.shOn; }
   catch (e) { $("#app").innerHTML = `<div class="card narrow"><h2>המערכת לא זמינה כרגע</h2><p>${esc(errMsg(e))}</p><p class="muted">נסו לרענן את הדף בעוד כמה דקות.</p></div>`; return; }
   if (window.__PAYRESULT__ && S.mode === "reg") { S.ready = true; updateHeader(); renderPayResult(window.__PAYRESULT__); return; }
   if (S.mode === "admin") { S.token = ss("poolTok"); if (S.token) { try { await refreshAll(false); } catch (e) { S.token = null; } } }
@@ -426,6 +426,7 @@ function newDraft(byAdmin) {
 function regSteps(d) {
   const cat = catById(d.catId), plan = planById(d.planId);
   const steps = ["סוג חבר"];
+  if (shStepOn(d)) steps.push("מילוי אוטומטי");
   if (!cat || plansForCat(cat).length !== 1) steps.push("בחירת מנוי");
   steps.push("פרטים אישיים");
   if (!isCard(plan) && (!plan || plan.extra > 0 || soldiersOn())) steps.push("בני משפחה");
@@ -434,6 +435,63 @@ function regSteps(d) {
   return steps;
 }
 const stepKey = d => regSteps(d)[d.step];
+const shStepOn = d => !d.byAdmin && !!S.shOn && d.catId === "share";
+const shNormC = s => String(s || "").trim().replace(/\s+/g, " ");
+function stepSh(d) {
+  const s = d.sh || (d.sh = { first: "", last: "", street: "" });
+  if (s.data) return `<h2>מילוי אוטומטי לבעלי זכות למנוי מייסד</h2><div class="notice info">✓ אומת. מצאנו ברשימת בעלי הזכות למנוי מייסד את המשפחה של ${esc(s.data.first)} ${esc(s.data.last)}${s.data.kids.length ? ` (${s.data.kids.length} ילדים)` : ""}. בשלבים הבאים נמלא את הפרטים מהרשימה, ובכל שלב תתבקשו לבדוק שהם מעודכנים ולתקן מה שצריך.</div><div class="fieldnote" id="err"></div>`;
+  if (s.token) return `<h2>אימות</h2><p class="muted">מצאנו אתכם ברשימה. כדי להגן על פרטי המשפחה, הקלידו את כתובת המייל שרשומה אצלנו${s.hints && s.hints.length ? ` (${s.hints.map(esc).join(" או ")})` : ""}.</p>
+    <div class="grid"><label class="f"><span class="req">כתובת מייל</span><input type="email" id="sh_email" value="${esc(s.email || "")}"></label></div>
+    <div class="row"><button type="button" class="btn" id="shVerify">אימות ומילוי הפרטים</button><button type="button" class="btn ghost" id="shSkip">דילוג – אמלא בעצמי</button></div><div class="fieldnote" id="err">${esc(s.msg || "")}</div>`;
+  return `<h2>מילוי אוטומטי לבעלי זכות למנוי מייסד</h2><p class="muted">אם אתם ברשימת בעלי הזכות למנוי מייסד, נמלא בשבילכם את פרטי המשפחה: שמות, כתובת ושמות הילדים. תוכלו לבדוק ולעדכן כל פרט.</p>
+    <div class="grid"><label class="f"><span class="req">שם פרטי</span><input type="text" id="sh_first" value="${esc(s.first)}"></label>
+    <label class="f"><span class="req">שם משפחה</span><input type="text" id="sh_last" value="${esc(s.last)}"></label>
+    <label class="f"><span class="req">רחוב</span><input type="text" id="sh_street" value="${esc(s.street)}"></label></div>
+    <div class="row"><button type="button" class="btn" id="shFind">חיפוש ברשימה</button><button type="button" class="btn ghost" id="shSkip">דילוג – אמלא בעצמי</button></div><div class="fieldnote" id="err">${esc(s.msg || "")}</div>`;
+}
+function shPlan(d) {
+  const x = d.sh && d.sh.data; if (!x) return null;
+  const plans = plansForCat(catById(d.catId)).filter(p => !isCard(p));
+  const kids = x.kids.length || x.kidsN || 0, total = (x.single ? 1 : 2) + kids;
+  const persons = p => (p.adults || 1) + (p.extra || 0), single = p => /חד.?הור/.test(p.name);
+  if (x.single && kids) return plans.find(p => single(p) && persons(p) === total) || null;
+  const pool = plans.filter(p => !single(p));
+  return pool.find(p => !isOpen(p) && persons(p) === total) || (total >= 3 ? pool.filter(p => isOpen(p) && persons(p) <= total).sort((a, b) => persons(b) - persons(a))[0] : null) || null;
+}
+function shPeopleList(d, plan) {
+  const x = d.sh.data, list = [];
+  if (plan.adults !== 2 && isFamily(plan) && !plan.noSpouse && x.spouse && !x.single) list.push({ first: x.spouse, rel: "בן/בת זוג" });
+  x.kids.forEach(k => list.push({ first: k, rel: "ילד/ה" }));
+  return list;
+}
+function applyShPeople(d) {
+  const x = d.sh && d.sh.data, plan = planById(d.planId); if (!x || !plan || isCard(plan) || d.sh.appliedPlan === d.planId) return;
+  d.sh.appliedPlan = d.planId;
+  d.primary.first = d.primary.first || x.first; d.primary.last = d.primary.last || x.last; d.primary.email = d.primary.email || x.email;
+  d.address.street = d.address.street || x.street; d.address.house = d.address.house || x.house;
+  if (plan.adults === 2 && x.spouse) { d.spouse.first = d.spouse.first || x.spouse; d.spouse.last = d.spouse.last || x.last; }
+  const list = shPeopleList(d, plan); let n = plan.extra || 0;
+  if (isOpen(plan)) n = Math.min(openMax(plan), Math.max(n, list.length, d.extras.length));
+  while (d.extras.length < n) d.extras.push({ first: "", last: d.primary.last, id: "", dob: "", rel: "ילד/ה", gender: "" });
+  list.slice(0, n).forEach((p, i) => { const c = d.extras[i]; if (!c.first) { c.first = p.first; c.last = c.last || x.last; c.rel = p.rel; } });
+}
+function shBanner(d, k) {
+  if (!(d.sh && d.sh.data)) return "";
+  const plan = planById(d.planId), left = k === "fam" ? shPeopleList(d, plan).length - d.extras.length : 0;
+  return `<div class="notice info">מילאנו חלק מהפרטים מרשימת בעלי הזכות למנוי מייסד${k === "fam" ? " (שמות בני המשפחה)" : " (שם, כתובת ומייל)"}. בדקו שהם מעודכנים ותקנו מה שצריך. ${k === "fam" ? "תאריכי לידה, מין, ת\"ז ותמונות צריך להוסיף." : "ת\"ז, תאריך לידה, טלפון ותמונה צריך להוסיף."}${left > 0 ? ` ברשימה רשומים עוד ${left} בני משפחה שאין להם מקום במנוי שבחרתם. אם הם צריכים להיכנס, חזרו ובחרו מנוי גדול יותר.` : ""}
+    <label style="display:block;margin-top:8px"><input type="checkbox" id="shOk_${k}" ${d.sh.ok && d.sh.ok[k] ? "checked" : ""}> בדקתי, הפרטים בעמוד הזה מעודכנים</label></div>`;
+}
+function shChanges(d) {
+  const x = d.sh && d.sh.data; if (!x) return null;
+  const plan = planById(d.planId), ch = [], n = shNormC;
+  const cmp = (label, a, b) => { if (n(a) !== n(b)) ch.push(`${label}: ${b || "—"} ← ${a || "—"}`); };
+  cmp("שם פרטי", d.primary.first, x.first); cmp("שם משפחה", d.primary.last, x.last); cmp("רחוב", d.address.street, x.street); cmp("מספר בית", d.address.house, x.house); cmp("מייל", d.primary.email, x.email);
+  const reg = [...(plan && plan.adults === 2 ? [d.spouse.first] : []), ...d.extras.map(c => c.first)].map(n).filter(Boolean);
+  const lst = [x.single ? "" : x.spouse, ...x.kids].map(n).filter(Boolean);
+  lst.filter(v => !reg.includes(v)).forEach(v => ch.push(`ברשימה ולא ברישום: ${v}`));
+  reg.filter(v => !lst.includes(v)).forEach(v => ch.push(`נוסף ברישום: ${v}`));
+  return { no: x.no, changes: ch.slice(0, 30) };
+}
 
 function renderReg(container) {
   const host = container || $("#app");
@@ -443,7 +501,7 @@ function renderReg(container) {
   if (st.regOpen === false && !container) { host.innerHTML = `<div class="card narrow"><h2>הרישום לעונה סגור כרגע</h2><p>${esc(st.closedMsg || "לפרטים פנו למזכירות הבריכה.")}</p></div>`; return; }
   if (!S.reg || (!!container) !== S.reg.byAdmin) S.reg = newDraft(!!container);
   const d = S.reg, steps = regSteps(d), key = stepKey(d);
-  const body = { "סוג חבר": stepType, "בחירת מנוי": stepPlan, "פרטים אישיים": stepPersonal, "בני משפחה": stepFamily, "מסמכים": stepDocs, "סיכום": stepSummary }[key](d);
+  const body = { "סוג חבר": stepType, "מילוי אוטומטי": stepSh, "בחירת מנוי": stepPlan, "פרטים אישיים": stepPersonal, "בני משפחה": stepFamily, "מסמכים": stepDocs, "סיכום": stepSummary }[key](d);
   host.innerHTML = `<div class="card ${container ? "" : "narrow"}">
     ${relaxed() ? `<div class="notice warn">מצב בדיקה: בדיקת תקינות של מספרי ת"ז וטלפון כבויה.</div>` : ""}
     ${d.byAdmin ? `<div class="notice info">רישום בקופה על ידי <b>${esc(S.admin?.name)}</b>. הרישום יישמר עם שמך.</div>` : ""}
@@ -455,7 +513,7 @@ function renderReg(container) {
 }
 function stepType(d) {
   const cats = (S.settings.categories || []).filter(c => c.active && plansForCat(c).length);
-  return `<h2>${d.byAdmin ? "סוג החבר" : "האם אתה בעל מניה?"}</h2><p class="muted">הבחירה קובעת את המחירון שיוצג.</p>
+  return `<h2>${d.byAdmin ? "סוג החבר" : "האם אתה בעל זכות למנוי מייסד?"}</h2><p class="muted">הבחירה קובעת את המחירון שיוצג.</p>
   <div class="choices" role="radiogroup">${cats.map(c => `<button type="button" class="choice ${d.catId === c.id ? "sel" : ""}" data-cat="${c.id}" role="radio" aria-checked="${d.catId === c.id}">
     <b>${esc(c.name)}</b><span class="muted small">${esc(c.desc || "")}${c.docRequired ? ` · נדרש ${esc(c.docLabel)}` : ""}</span></button>`).join("")}</div>
   ${cats.length ? "" : `<p class="notice warn">עוד אין מחירים במחירון, ולכן אין מנויים פתוחים לרישום.</p>`}
@@ -463,10 +521,12 @@ function stepType(d) {
 }
 function stepPlan(d) {
   const cat = catById(d.catId), plans = plansForCat(cat), subs = plans.filter(p => !isCard(p)), cards = plans.filter(isCard);
+  const shx = d.sh && d.sh.data, sp = shPlan(d);
   const btn = p => `<button type="button" class="choice ${d.planId === p.id ? "sel" : ""}" data-plan="${p.id}">
-    <b>${esc(p.name)}</b><span class="muted small">${planDesc(p)}</span>
+    <b>${esc(p.name)}</b><span class="muted small">${planDesc(p)}${sp && sp.id === p.id ? ` · <b>מתאים לפי הרשימה</b>` : ""}</span>
     <div class="price">${ils(priceFor(p, cat))}</div></button>`;
-  return `<h2>${cards.length ? "מה לרכוש?" : "איזה מנוי לרכוש?"}</h2><p class="muted">מחירון ${esc(cat.name)}${S.settings.season ? ` · ${esc(S.settings.season)}` : ""}</p>
+  const shNote = shx ? `<div class="notice info">לפי רשימת בעלי הזכות למנוי מייסד, במשפחה שלכם ${(shx.single ? 1 : 2) + (shx.kids.length || shx.kidsN || 0)} נפשות: ${esc([shx.first, shx.single ? "" : shx.spouse, ...shx.kids].filter(Boolean).join(", "))}. ${sp ? `המנוי המתאים הוא <b>${esc(sp.name)}</b>. אם הרכב המשפחה מעודכן, בחרו בו. אם השתנה משהו, בחרו את המנוי שמתאים היום.` : "בחרו את המנוי שמתאים להרכב המשפחה היום."}</div>` : "";
+  return `<h2>${cards.length ? "מה לרכוש?" : "איזה מנוי לרכוש?"}</h2><p class="muted">מחירון ${esc(cat.name)}${S.settings.season ? ` · ${esc(S.settings.season)}` : ""}</p>${shNote}
   ${subs.length && cards.length ? `<h3>מנוי לעונה</h3>` : ""}${subs.length ? `<div class="choices">${subs.map(btn).join("")}</div>` : ""}
   ${cards.length ? `<h3 style="margin-top:18px">כרטיסיות</h3><div class="choices">${cards.map(btn).join("")}</div>` : ""}<div class="fieldnote" id="err"></div>`;
 }
@@ -487,7 +547,8 @@ function stepPersonal(d) {
     <label class="f"><span class="req">מספר תעודת זהות</span><input type="text" inputmode="numeric" id="p_id" value="${esc(d.primary.id)}" maxlength="9"></label>
     <label class="f"><span class="req">טלפון נייד</span><input type="tel" id="p_phone" value="${esc(d.primary.phone)}" placeholder="05X-XXXXXXX"></label></div>
   <div class="fieldnote" id="err"></div>`;
-  return `<h2>פרטי בעל/ת המנוי</h2>${personFields("p_", d.primary, { phone: true, phoneReq: true, email: true })}${photoBox("ph_p", d.primary, !d.byAdmin)}
+  applyShPeople(d);
+  return `<h2>פרטי בעל/ת המנוי</h2>${shBanner(d, "me")}${personFields("p_", d.primary, { phone: true, phoneReq: true, email: true })}${photoBox("ph_p", d.primary, !d.byAdmin)}
   <h3>כתובת מלאה</h3><div class="grid">
     <label class="f"><span class="req">רחוב</span><input type="text" id="a_street" value="${esc(d.address.street)}"></label>
     <label class="f"><span class="req">מספר בית</span><input type="text" id="a_house" value="${esc(d.address.house)}"></label>
@@ -497,6 +558,7 @@ function stepPersonal(d) {
   <div class="fieldnote" id="err"></div>`;
 }
 function stepFamily(d) {
+  applyShPeople(d);
   const plan = planById(d.planId); let n = plan?.extra || 0;
   if (isOpen(plan)) n = Math.min(openMax(plan), Math.max(n, d.extras.length));
   while (d.extras.length < n) d.extras.push({ first: "", last: d.primary.last, id: "", dob: "", rel: "ילד/ה", gender: "" });
@@ -530,7 +592,7 @@ function stepFamily(d) {
       <label class="f"><span class="${d.byAdmin ? "" : "req"}">צילום תעודת חוגר</span><input type="file" id="file_sol${i}" data-solfile="${i}" accept="${ACCEPT_FILES}"></label>
       <div class="small" id="st_sol${i}">${c.hoger ? `✓ הקובץ נקלט (${esc(c.hoger.name)})` : ""}</div></div>${photoBox("ph_sol" + i, c, !d.byAdmin)}</div>`).join("")}
   ${d.soldiers.length < maxS ? `<button type="button" class="btn ghost sm" id="addSol">+ הוספת חייל/ת (שירות חובה בלבד)</button>` : `<p class="small muted">אפשר לצרף עד ${maxS} חיילים (שירות חובה בלבד).</p>`}`;
-  return extrasHtml + solHtml + `<div class="fieldnote" id="err"></div>`;
+  return shBanner(d, "fam") + extrasHtml + solHtml + `<div class="fieldnote" id="err"></div>`;
 }
 function uploadBox(kind, label, help, req) {
   const has = S.reg.docs[kind];
@@ -600,6 +662,7 @@ function validate(d) {
     if (relaxed() ? !p.id : !validIsraeliId(p.id)) bad.push("p_id"); if (relaxed() ? !p.phone : !validPhone(p.phone)) bad.push("p_phone");
     return bad.length ? markErr(bad, relaxed() ? "יש שדות חסרים (מסומנים באדום)." : "יש שדות חסרים או שגויים (מסומנים באדום). מספר ת\"ז נבדק לפי ספרת הביקורת, וטלפון נייד צריך להיות בפורמט 05X-XXXXXXX.") : true;
   }
+  if ((key === "פרטים אישיים" || key === "בני משפחה") && !isCard(plan) && d.sh && d.sh.data && !(d.sh.ok && d.sh.ok[key === "בני משפחה" ? "fam" : "me"])) return markErr([], "סמנו \"בדקתי, הפרטים בעמוד הזה מעודכנים\" אחרי שבדקתם ותיקנתם את הפרטים.");
   if (key === "פרטים אישיים") {
     let bad = checkPerson("p_", d.primary, { phoneReq: true }); ["street", "house", "city"].forEach(k => { if (!d.address[k]) bad.push("a_" + k); });
     if (plan.adults === 2) { bad = bad.concat(checkPerson("s_", d.spouse)); if (d.spouse.id && d.spouse.id === d.primary.id) bad.push("s_id"); }
@@ -644,6 +707,28 @@ function bindStep(d, host) {
   const as = $("#addSol", host); if (as) as.onclick = () => { collect(d); d.soldiers.push({ first: "", last: d.primary.last, id: "", dob: "", release: "", gender: "", hoger: null }); renderRegIn(host); };
   $$("[data-delsol]", host).forEach(b => b.onclick = () => { collect(d); d.soldiers.splice(Number(b.dataset.delsol), 1); renderRegIn(host); });
   const ag = $("#agree", host); if (ag) ag.onchange = () => { d.agree = ag.checked; };
+  $$("[id^='shOk_']", host).forEach(c => c.onchange = () => { d.sh.ok = d.sh.ok || {}; d.sh.ok[c.id.slice(5)] = c.checked; });
+  const shs = $("#shSkip", host); if (shs) shs.onclick = () => { d.step++; rerenderReg(host); };
+  const shf = $("#shFind", host); if (shf) shf.onclick = async () => {
+    const s = d.sh; s.first = val("sh_first"); s.last = val("sh_last"); s.street = val("sh_street"); s.msg = "";
+    if (!s.first || !s.last || !s.street) return markErr([], "יש למלא שם פרטי, שם משפחה ורחוב.");
+    shf.disabled = true; shf.textContent = "מחפש…";
+    try {
+      const r = await call("api_shLookup", s.first, s.last, s.street);
+      if (r.found && r.token) { s.token = r.token; s.hints = r.hints; }
+      else s.msg = r.noEmail ? "מצאנו אתכם ברשימה, אבל לא רשום אצלנו מייל לאימות. המשיכו ומלאו את הפרטים בעצמכם." : r.many ? "נמצאה יותר מהתאמה אחת. המשיכו ומלאו את הפרטים בעצמכם." : "לא מצאנו את השם הזה ברשימה. בדקו את האיות, או המשיכו ומלאו את הפרטים בעצמכם.";
+    } catch (e) { s.msg = errMsg(e); }
+    rerenderReg(host);
+  };
+  const shv = $("#shVerify", host); if (shv) shv.onclick = async () => {
+    const s = d.sh; s.email = val("sh_email"); if (!s.email) return markErr(["sh_email"], "הקלידו את כתובת המייל.");
+    shv.disabled = true; shv.textContent = "בודק…";
+    try {
+      const r = await call("api_shVerify", s.token, s.email);
+      if (r.ok) { s.data = r.data; s.msg = ""; s.ok = {}; s.appliedPlan = null; } else s.msg = `המייל לא תואם למה שרשום אצלנו.${r.left > 0 ? ` נשארו ${r.left} ניסיונות.` : ""}`;
+    } catch (e) { s.msg = errMsg(e); s.token = null; }
+    rerenderReg(host);
+  };
   $$("select[id$='_rel']", host).forEach(s => s.onchange = () => { const g = $("#" + s.id.replace("_rel", "_gender"), host); if (g) g.closest("label").style.display = s.value === "סבא" || s.value === "סבתא" ? "none" : ""; });
   const sf = $("#submitFree", host); if (sf) sf.onclick = async () => { if (!d.agree) return markErr([], "יש לסמן שקראת את תקנון הבריכה ושאת/ה מתחייב/ת לעמוד בו."); sf.disabled = true; sf.textContent = "שולח… (עד דקה, אל תסגרו את הדף)"; await submitRegistration(d, null, $("#website") ? $("#website").value : ""); };
   const sd = $("#saveDesk", host); if (sd) sd.onclick = async () => {
@@ -729,7 +814,7 @@ function draftPayload(d) {
   if (plan.adults === 2 && d.spouse.photo) files.ph_s = f(d.spouse.photo);
   d.extras.forEach((x, i) => { if (x.photo) files["ph_x" + i] = f(x.photo); });
   return { catId: d.catId, planId: d.planId, primary: np(d.primary), spouse: plan.adults === 2 ? np(d.spouse) : null, extras: d.extras.map(np),
-    soldiers: d.soldiers.map(({ hoger, photo, ...rest }) => rest), address: d.address, agree: !!d.agree, files };
+    soldiers: d.soldiers.map(({ hoger, photo, ...rest }) => rest), address: d.address, agree: !!d.agree, files, sh: shChanges(d) };
 }
 async function submitRegistration(d, pay, honeypot) {
   const errEl = () => $("#err");
@@ -1011,7 +1096,7 @@ function membersHtml() {
     <input type="text" id="fq" placeholder="חיפוש לפי שם, ת&quot;ז, טלפון או מספר קבלה" value="${esc(S.filters.q)}" style="flex:1;min-width:220px">
     <select id="fs"><option value="all">כל הסטטוסים</option><option value="sol_pending" ${S.filters.status === "sol_pending" ? "selected" : ""}>חייל ממתין לאימות</option>${Object.entries(STATUS).map(([k, v]) => `<option value="${k}" ${S.filters.status === k ? "selected" : ""}>${v[0]}</option>`).join("")}</select>
     <select id="ft"><option value="all">כל סוגי החברים</option>${(S.settings?.categories || []).map(c => `<option value="${c.id}" ${S.filters.type === c.id ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select>
-    ${can("reports") ? `<button class="btn ghost sm" id="csv">ייצוא לאקסל</button>` : ""}${S.links?.sheet ? `<a class="btn ghost sm" href="${esc(S.links.sheet)}" target="_blank" rel="noopener">פתיחה בגוגל שיטס</a>` : ""}</div>
+    ${can("reports") ? `<button class="btn ghost sm" id="csv">ייצוא לאקסל</button><button class="btn ghost sm" id="axBtn">ייצוא לבקרת כניסה</button>${S.accessFolder ? `<a class="btn ghost sm" href="${esc(S.accessFolder)}" target="_blank" rel="noopener">📁 קובצי הייצוא בדרייב</a>` : ""}` : ""}${S.links?.sheet ? `<a class="btn ghost sm" href="${esc(S.links.sheet)}" target="_blank" rel="noopener">פתיחה בגוגל שיטס</a>` : ""}</div>
   <div class="small muted" style="margin-bottom:6px">${list.length} רישומים</div>
   ${list.length ? `<div class="tablewrap"><table class="data"><tr><th>בעל/ת המנוי</th><th>ת"ז</th><th>טלפון</th><th>סוג חבר</th><th>מנוי</th><th>נפשות</th><th>סכום</th><th>סטטוס</th><th>תשלום</th><th>הוזן על ידי</th><th>תאריך</th></tr>
   ${list.map(m => `<tr class="click" data-mid="${m.id}"><td>${esc(m.primary?.first + " " + m.primary?.last)}</td><td class="num">${esc(m.primary?.id)}</td><td class="num">${esc(m.primary?.phone)}</td>
@@ -1025,6 +1110,7 @@ function bindMembers() {
   $("#ft").onchange = e => { S.filters.type = e.target.value; renderAdminBody(); };
   $$("[data-mid]").forEach(r => r.onclick = () => openMember(r.dataset.mid));
   const c = $("#csv"); if (c) c.onclick = exportCsv;
+  const ax = $("#axBtn"); if (ax) ax.onclick = openAccessExport;
 }
 function docLink(doc, label) {
   if (!doc?.fileId) return ""; const isImg = !(doc.type || "").includes("pdf");
@@ -1108,6 +1194,7 @@ function openMember(id) {
     ${people.map(([rl, p]) => `<tr><td>${esc(rl)}</td><td>${esc(p.first + " " + p.last)}</td><td class="num">${esc(p.id || "—")}</td><td class="num">${fmtDay(p.dob)}</td><td class="num">${ageFrom(p.dob) ?? ""}</td><td class="num">${esc(p.phone || "")}</td><td>${p.photo?.fileId ? `<button type="button" class="btn ghost sm" data-view="${esc(p.photo.fileId)}" data-kind="img" data-label="${esc("תמונה · " + p.first + " " + p.last)}" title="הצגת התמונה" aria-label="הצגת התמונה של ${esc(p.first)}">📷</button>` : `<span class="muted small">—</span>`}</td></tr>`).join("")}</table></div>
     <p class="small"><b>כתובת:</b> ${esc(`${m.address?.street} ${m.address?.house}, ${m.address?.city} ${m.address?.zip || ""}`)}${m.primary?.email ? ` · <b>דוא"ל:</b> ${esc(m.primary.email)}` : ""}</p>
     <p class="small"><b>תשלום:</b> ${payLabel(m) || "—"}${m.rulesAcceptedAt ? ` · <b>תקנון:</b> אושר ${fmtDate(m.rulesAcceptedAt)}` : ""}</p>
+    ${m.shareholder ? `<p class="small"><b>מולא מרשימת בעלי הזכות למנוי מייסד</b> (מס' ${esc(m.shareholder.no)})${m.shareholder.changes && m.shareholder.changes.length ? ` · <b>שינויים מול הרשימה:</b> ${m.shareholder.changes.map(esc).join(" · ")}` : " · ללא שינויים מול הרשימה"}</p>` : ""}
     ${m.status === "pending_payment" && (can("desk") || can("editMember")) ? `<div class="notice warn"><b>ממתין לתשלום של ${ils(m.price)}.</b> אחרי שהמנוי שילם (במסוף, במזומן או בקישור), רשום כאן את התשלום.<div id="payBox" style="margin-top:8px" class="row"><button class="btn sm" id="mPay">רישום תשלום ידני</button>${S.onlinePayAdmin ? `<button class="btn ghost sm" id="mLink">קישור לתשלום באשראי</button>${m.checkoutId ? `<button class="btn ghost sm" id="mCheck">בדיקת סטטוס תשלום</button>` : ""}` : ""}</div><div id="linkBox"></div></div>` : ""}
     <h3>מסמכים</h3><div class="docs">${docLink(m.docs?.cat, cat?.docLabel || "מסמך")}${docLink(m.docs?.sefach, "ספח ת\"ז")}${(m.soldiers || []).map(c => docLink(c.hoger, "תעודת חוגר · " + c.first)).join("")}${!m.docs?.cat && !m.docs?.sefach && !(m.soldiers || []).some(c => c.hoger) ? `<span class="muted small">לא הועלו מסמכים</span>` : ""}</div>
     <h3>היסטוריה</h3><ul class="small">${(m.history || []).map(h => `<li>${fmtDate(h.at)} · ${esc(h.action)} · ${esc(adminName(h.by))}</li>`).join("")}</ul>
@@ -1152,6 +1239,132 @@ function openMember(id) {
     const cc = $("#mCancel"); if (cc) cc.onclick = () => { $("#err").innerHTML = `ביטול המנוי לא מחזיר כסף אוטומטית. החזר כספי נעשה בנפרד.${m.payment?.receiptNo ? ` תופק קבלת ביטול לקבלה ${esc(m.payment.receiptNo)}.` : ""} <button class="btn danger sm" id="mCancel2">כן, לבטל</button>`;
       $("#mCancel2").onclick = () => act("cancel"); };
   });
+}
+const ACCESS_OK = ["paid", "paid_pending", "approved", "desk_cash", "desk_card"];
+const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(u8) { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = CRC_T[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function makeZip(files) {
+  const enc = new TextEncoder(), parts = [], central = []; let off = 0;
+  const now = new Date();
+  const tm = ((now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1)) & 0xFFFF;
+  const dt = (((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate()) & 0xFFFF;
+  for (const f of files) {
+    const nm = enc.encode(f.name), data = f.data, crc = crc32(data), sz = data.length;
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true);
+    h.setUint16(10, tm, true); h.setUint16(12, dt, true); h.setUint32(14, crc, true); h.setUint32(18, sz, true); h.setUint32(22, sz, true);
+    h.setUint16(26, nm.length, true); h.setUint16(28, 0, true);
+    parts.push(new Uint8Array(h.buffer), nm, data);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, 0, true);
+    c.setUint16(12, tm, true); c.setUint16(14, dt, true); c.setUint32(16, crc, true); c.setUint32(20, sz, true); c.setUint32(24, sz, true);
+    c.setUint16(28, nm.length, true); c.setUint32(42, off, true);
+    central.push(new Uint8Array(c.buffer), nm);
+    off += 30 + nm.length + sz;
+  }
+  const cd = central.reduce((s, a) => s + a.length, 0);
+  const e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cd, true); e.setUint32(16, off, true);
+  return new Blob([...parts, ...central, new Uint8Array(e.buffer)], { type: "application/zip" });
+}
+async function xlsxBytes(sheets) {
+  const enc = new TextEncoder(), H = "http:" + "/" + "/schemas.openxmlformats.org/", XH = "<" + "?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?" + ">";
+  const x = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "");
+  const col = i => { let s = ""; i++; while (i) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
+  const sheetXml = rows => XH + `<worksheet xmlns="${H}spreadsheetml/2006/main"><sheetViews><sheetView rightToLeft="1" workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetData>` +
+    rows.map((r, ri) => `<row r="${ri + 1}">` + r.map((v, ci) => `<c r="${col(ci)}${ri + 1}" t="inlineStr"${ri === 0 ? ' s="1"' : ""}><is><t xml:space="preserve">${x(v)}</t></is></c>`).join("") + "</row>").join("") + "</sheetData></worksheet>";
+  const R = H + "officeDocument/2006/relationships";
+  const files = [
+    { name: "[Content_Types].xml", text: XH + `<Types xmlns="${H}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>` +
+      sheets.map((s, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("") + "</Types>" },
+    { name: "_rels/.rels", text: XH + `<Relationships xmlns="${H}package/2006/relationships"><Relationship Id="rId1" Type="${R}/officeDocument" Target="xl/workbook.xml"/></Relationships>` },
+    { name: "xl/workbook.xml", text: XH + `<workbook xmlns="${H}spreadsheetml/2006/main" xmlns:r="${R}"><sheets>` + sheets.map((s, i) => `<sheet name="${x(s.name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join("") + "</sheets></workbook>" },
+    { name: "xl/_rels/workbook.xml.rels", text: XH + `<Relationships xmlns="${H}package/2006/relationships">` + sheets.map((s, i) => `<Relationship Id="rId${i + 1}" Type="${R}/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join("") + `<Relationship Id="rId${sheets.length + 1}" Type="${R}/styles" Target="styles.xml"/></Relationships>` },
+    { name: "xl/styles.xml", text: XH + `<styleSheet xmlns="${H}spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Arial"/></font><font><b/><sz val="11"/><name val="Arial"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>` },
+    ...sheets.map((s, i) => ({ name: `xl/worksheets/sheet${i + 1}.xml`, text: sheetXml(s.rows) }))
+  ];
+  return new Uint8Array(await makeZip(files.map(f => ({ name: f.name, data: enc.encode(f.text) }))).arrayBuffer());
+}
+function accessPeople(m, all) {
+  const out = [], add = (p, role, code) => { if (p && p.first) out.push({ p, role, code: m.id + "-" + code }); };
+  add(m.primary, "בעל/ת המנוי", "1"); add(m.spouse, "בן/בת זוג", "2");
+  (m.extras || []).forEach((c, i) => add(c, c.rel || "בן/בת משפחה", String(3 + i)));
+  (m.soldiers || []).filter(s => s.verified || all).forEach((s, i) => add(s, s.verified ? "חייל/ת בשירות חובה" : "חייל/ת בשירות חובה (ממתין לאימות)", "S" + (i + 1)));
+  return out;
+}
+function openAccessExport() {
+  const prev = S.accessExportAt;
+  openModal(`<h2>ייצוא לבקרת הכניסה</h2>
+    <p class="small">קובץ zip אחד עם כל המנויים הפעילים: קובץ אקסל עם שורה לכל אדם, ותיקיית תמונות שבה כל תמונה נקראת לפי מספר תעודת הזהות. "רק מי ששילם" כולל מנויים ששילמו או אושרו וחיילים שאומתו. "כל הנרשמים" כולל גם את מי שעוד לא שילם, ועמודת "סטטוס" מראה מי שילם. רוכשי כרטיסיות מופיעים בגיליון נפרד.</p>
+    <p class="small">${prev ? `מי שנוסף או עודכן מאז הייצוא הקודם (${esc(fmtDate(prev))}) מסומן בעמודה "חדש או עודכן", ומי שבוטל מאז מופיע בגיליון "בוטלו".` : "זה הייצוא הראשון."} בדרייב נשמר תמיד רק הייצוא האחרון.</p>
+    <div class="row" style="margin-top:10px"><button class="btn" id="axFull">ייצוא · רק מי ששילם</button><button class="btn ghost" id="axAll">ייצוא · כל הנרשמים, גם מי שלא שילם</button></div>
+    <div class="small" id="axProg" style="margin-top:10px"></div>`, root => {
+    $("#axFull", root).onclick = () => runAccessExport(prev, false);
+    $("#axAll", root).onclick = () => runAccessExport(prev, true);
+  });
+}
+async function runAccessExport(prev, all) {
+  const prog = $("#axProg"), btns = $$("#axFull, #axAll"); btns.forEach(b => b.disabled = true);
+  const ok = m => all ? !["cancelled", "rejected"].includes(m.status) : ACCESS_OK.includes(m.status);
+  try {
+    const changed = m => !!prev && ((m.createdAt || "") > prev || (m.history || []).some(h => (h.at || "") > prev));
+    const fam = S.members.filter(m => m.kind !== "card" && ok(m));
+    const people = fam.flatMap(m => accessPeople(m, all).map(x => ({ ...x, m })));
+    const ids = [...new Set(people.map(x => x.p.photo?.fileId).filter(Boolean))];
+    const photos = {};
+    for (let i = 0; i < ids.length; i += 20) {
+      prog.textContent = `מוריד תמונות… ${Math.min(i + 20, ids.length)} מתוך ${ids.length}`;
+      Object.assign(photos, await adminCall("api_accessPhotos", ids.slice(i, i + 20)));
+    }
+    prog.textContent = "בונה את הקובץ…";
+    const files = [], used = new Set();
+    const rows = [["קוד אדם", "מספר מנוי", "שם פרטי", "שם משפחה", "ת\"ז", "תאריך לידה", "מגדר", "תפקיד במשפחה", "טלפון", "סוג חבר", "סוג מנוי", "עונה", "סטטוס", "קובץ תמונה", "חדש או עודכן"]];
+    let fresh = 0;
+    for (const x of people) {
+      const f = x.p.photo && photos[x.p.photo.fileId]; let fname = "";
+      if (f) {
+        const ext = f.mime === "image/png" ? "png" : f.mime === "image/webp" ? "webp" : "jpg";
+        const idOk = x.p.id && [...String(x.p.id)].every(ch => ch >= "0" && ch <= "9");
+        let base = idOk ? String(x.p.id) : x.code; if (used.has(base)) base = x.code; used.add(base);
+        fname = base + "." + ext;
+        const bin = atob(f.b64), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+        files.push({ name: "תמונות/" + fname, data: u8, fileId: x.p.photo.fileId, short: fname });
+      }
+      const isNew = changed(x.m); if (isNew) fresh++;
+      rows.push([x.code, x.m.id, x.p.first, x.p.last, x.p.id || "", x.p.dob || "", x.p.gender || "", x.role, x.p.phone || x.m.primary?.phone || "", x.m.catName, x.m.planName, x.m.season || "", STATUS[x.m.status]?.[0] || x.m.status, fname, isNew ? "כן" : ""]);
+    }
+    const cards = S.members.filter(m => m.kind === "card" && ok(m));
+    const cardRows = [["מספר רכישה", "שם פרטי", "שם משפחה", "ת\"ז", "טלפון", "כרטיסייה", "כניסות", "סוג חבר", "עונה", "תאריך רכישה", "חדש או עודכן"]]
+      .concat(cards.map(m => [m.id, m.primary?.first, m.primary?.last, m.primary?.id, m.primary?.phone, m.planName, m.entries || "", m.catName, m.season || "", fmtDate(m.createdAt), changed(m) ? "כן" : ""]));
+    const sheets = [{ name: "מנויים", rows }, { name: "כרטיסיות", rows: cardRows }];
+    let removed = 0;
+    if (prev) {
+      const gone = S.members.filter(m => ["cancelled", "rejected"].includes(m.status) && changed(m));
+      const rr = [["קוד אדם", "מספר מנוי", "שם פרטי", "שם משפחה", "ת\"ז", "סיבה"]].concat(gone.flatMap(m => accessPeople(m, true).map(x => [x.code, m.id, x.p.first, x.p.last, x.p.id || "", STATUS[m.status]?.[0] || m.status])));
+      removed = rr.length - 1; sheets.push({ name: "בוטלו", rows: rr });
+    }
+    const t = new Date(), day = new Date().toISOString().slice(0, 10), hm = `${String(t.getHours()).padStart(2, "0")}-${String(t.getMinutes()).padStart(2, "0")}`;
+    const tag = all ? " - כל הנרשמים" : "";
+    files.unshift({ name: `מנויים לבקרת כניסה ${day} ${hm}${tag}.xlsx`, data: await xlsxBytes(sheets) });
+    const zipName = `בקרת כניסה ${day} ${hm}${tag}.zip`;
+    saveFile(zipName, makeZip(files));
+    const d = await adminCall("api_accessExportDone", people.length); S.accessExportAt = d.at;
+    const summary = `${people.length} אנשים, ${files.length - 1} תמונות, ${cards.length} כרטיסיות${prev ? `. מאז הייצוא הקודם: ${fresh} חדשים או עודכנו, ${removed} בוטלו` : ""}`;
+    const noPhoto = people.length - (files.length - 1) > 0 ? `<br><span class="muted">ל-${people.length - (files.length - 1)} אנשים אין תמונה במערכת.</span>` : "";
+    const localNote = `<br>הקובץ "${esc(zipName)}" ירד לתיקיית ההורדות (Downloads) במחשב. השעה בשם הקובץ מראה איזה הוא האחרון.`;
+    prog.innerHTML = `<span style="color:var(--ok)">הקובץ ירד: ${summary}.</span>${localNote}${noPhoto}<br><span id="axDrive">שומר עותק בדרייב…</span>`;
+    try {
+      let bin = ""; const xb = files[0].data; for (let i = 0; i < xb.length; i += 8192) bin += String.fromCharCode.apply(null, xb.subarray(i, i + 8192));
+      const sv = await adminCall("api_accessSaveStart", `${day} ${hm}${tag}`, btoa(bin), files[0].name);
+      const ph = files.slice(1);
+      for (let i = 0, n = 1; i < ph.length; i += 100, n++) {
+        $("#axDrive").textContent = `שומר עותק בדרייב… תמונות ${Math.min(i + 100, ph.length)} מתוך ${ph.length}`;
+        await adminCall("api_accessSavePhotos", sv.id, ph.slice(i, i + 100).map(f => ({ id: f.fileId, name: f.short })), `תמונות חלק ${n}.zip`);
+      }
+      $("#axDrive").innerHTML = `עותק נשמר בדרייב (הייצוא הקודם הוסר משם): <a href="${esc(sv.url)}" target="_blank" rel="noopener">פתיחת התיקייה</a>`;
+    } catch (e2) { $("#axDrive").textContent = "העותק בדרייב לא נשמר: " + errMsg(e2); }
+  } catch (e) { prog.textContent = errMsg(e); }
+  btns.forEach(b => b.disabled = false);
 }
 function exportCsv() {
   const head = ["תאריך", "סוג חבר", "מנוי", "נפשות", "שם פרטי", "שם משפחה", "ת\"ז", "טלפון", "דוא\"ל", "כתובת", "בן/בת זוג", "ת\"ז בן/בת זוג", "בני משפחה", "חיילים (שירות חובה בלבד, ללא חיוב)", "סכום", "סטטוס", "אמצעי תשלום", "מספר קבלה", "אישור עסקה / קבלה ידנית", "הערה", "הוזן על ידי"];
@@ -1317,6 +1530,12 @@ async function loadVfBox() {
     catch (e) { $("#vfErr").textContent = errMsg(e); b.disabled = false; } };
 }
 
+function backupLine() {
+  const b = S.backupInfo; if (!b || !b.at) return S.backupAt ? "גיבוי אחרון: " + fmtDate(S.backupAt) : "עוד לא בוצע גיבוי";
+  const gb = n => (n / 1073741824).toFixed(1);
+  const late = Date.now() - new Date(b.at).getTime() > 36 * 3600000;
+  return (late ? "⚠ " : "") + "גיבוי אחרון: " + fmtDate(b.at) + (b.total != null ? " · " + b.total + " קבצים מגובים" : "") + (b.cap ? " · נפח בדרייב: " + gb(b.used) + " מתוך " + gb(b.cap) + " GB" : "") + (late ? " · הגיבוי האוטומטי לא רץ ביממה האחרונה" : "");
+}
 async function restoreFromFile(auth, file, errEl, btn) {
   if (!file) { errEl.textContent = "בחר קובץ גיבוי."; return; }
   btn.disabled = true; const t0 = btn.textContent; btn.textContent = "משחזר…"; errEl.textContent = "";
@@ -1325,7 +1544,7 @@ async function restoreFromFile(auth, file, errEl, btn) {
     const n = (meta.docs || []).filter(p => String(p[0]).startsWith("members/")).length;
     errEl.innerHTML = `מתבצע שחזור של ${n} מנויים מגיבוי מ-${esc(fmtDate(meta.exportedAt))}. זה יכול לקחת דקה…`;
     const r = await call("api_restore", auth, txt);
-    errEl.innerHTML = `<span style="color:var(--ok)">השחזור הושלם: ${r.members} מנויים ו-${r.files} מסמכים. היכנס עם שם המשתמש והסיסמה מהמערכת הקודמת.</span>`;
+    errEl.innerHTML = `<span style="color:var(--ok)">השחזור הושלם: ${r.members} מנויים ו-${r.files} מסמכים ותמונות. היכנס עם שם המשתמש והסיסמה מהמערכת הקודמת.</span>`;
     S.hasAdmins = true; S.token = null; ss("poolTok", null); setTimeout(() => render(), 2500);
   } catch (e) { errEl.textContent = errMsg(e); btn.disabled = false; btn.textContent = t0; }
 }
@@ -1394,11 +1613,11 @@ function sysBackup(host) {
   <h3>כניסת מנהלים</h3><p class="muted small">קישור נפרד למנהלים. אפשר לשמור אותו במועדפים בכל מחשב או טלפון.</p>
   <div class="row"><input type="text" id="lnkAdm" readonly value="${esc(adminUrl)}" style="flex:1;min-width:260px;direction:ltr"><button class="btn sm" data-copy="lnkAdm">העתקה</button></div>
   <h3>איפה הנתונים נשמרים</h3>
-  <p class="small">כל הרישומים נשמרים בגיליון גוגל בחשבון שלך, והמסמכים הסרוקים בתיקייה בגוגל דרייב. גוגל שומרת עותקים וגרסאות קודמות, כך שאין צורך בגיבוי ידני.</p>
+  <p class="small">כל הרישומים נשמרים בגיליון גוגל בחשבון שלך, והמסמכים והתמונות בתיקייה בגוגל דרייב.</p>
   <div class="row">${S.links?.sheet ? `<a class="btn ghost" href="${esc(S.links.sheet)}" target="_blank" rel="noopener">גיליון המנויים בגוגל שיטס</a>` : ""}${S.links?.folder ? `<a class="btn ghost" href="${esc(S.links.folder)}" target="_blank" rel="noopener">תיקיית המסמכים בגוגל דרייב</a>` : ""}</div>
   <h3>גיבוי ושחזור</h3>
-  <p class="small">קובץ גיבוי כולל את כל הנתונים והמסמכים. אפשר לטעון אותו למערכת חדשה וריקה, והיא תתמלא מיד. הקובץ נשמר בתיקייה "גיבויים" בדרייב.</p>
-  <div class="row"><button class="btn" id="bkNow">יצירת קובץ גיבוי</button><span class="small muted" id="bkInfo">${S.backupAt ? "גיבוי אחרון: " + fmtDate(S.backupAt) : ""}</span></div>
+  <p class="small">המערכת מגבה את עצמה כל לילה בשעה 2:00 לתיקייה "גיבויים אוטומטיים" בדרייב: קובץ נתונים יומי, ועותק של כל תמונה ומסמך בתיקייה "קבצים". אפשר גם לגבות עכשיו בכפתור.</p>
+  <div class="row"><button class="btn" id="bkNow">גיבוי עכשיו</button><span class="small muted" id="bkInfo">${backupLine()}</span></div>
   <div class="fieldnote" id="bkErr"></div>
   ${isSuper() ? `<details style="margin-top:10px"><summary class="small">שחזור מקובץ גיבוי למערכת הזו (מחליף את כל הנתונים)</summary>
     <div class="row" style="margin-top:8px"><input type="file" id="rs_file2" accept=".json,application/json"><button class="btn danger sm" id="rsGo2">שחזור</button></div><div class="fieldnote" id="rsErr2"></div></details>` : ""}
