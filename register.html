@@ -194,7 +194,7 @@ body:not(.mode-admin) #goAdmin{display:none}
   <div class="lanes" aria-hidden="true"></div>
 </header>
 <main id="app"><div class="card narrow"><p class="muted">טוען את המערכת…</p></div></main>
-<div class="local-note">בריכת כפר האורנים · רישום מנויים · גרסה 0.20</div>
+<div class="local-note">בריכת כפר האורנים · רישום מנויים · גרסה 0.21</div>
 <div id="modalRoot"></div>
 <script>
 "use strict";
@@ -202,7 +202,7 @@ body:not(.mode-admin) #goAdmin{display:none}
    בריכת כפר האורנים – מערכת רישום מנויים (גרסה מקוונת)
    הדף רץ כאפליקציית אינטרנט של Google Apps Script. הנתונים נשמרים בגוגל שיטס ובגוגל דרייב.
    ===================================================================== */
-const APP_VERSION = "0.20";
+const APP_VERSION = "0.21";
 
 /* ============ server calls ============ */
 const PUBLIC_ACTIONS = { api_public: "public", api_register: "register", api_payStart: "payStart", api_shLookup: "shLookup", api_shVerify: "shVerify", api_regFind: "regFind" };
@@ -464,9 +464,9 @@ async function prevCheck(d, host) {
   try { r = await call("api_regFind", { id: p.id, first: p.first, last: p.last, phone: p.phone }); }
   catch (e) { return markErr([], errMsg(e)); }
   d.prevKey = k;
-  if (!r.found) { d.prev = null; return true; }
+  if (!r.found || (r.ref && r.ref === d.prevIgnoreRef)) { d.prev = null; return true; }
   if (r.token) { applyPrev(d, r); rerenderReg(host); toast("מצאנו את הרישום הקודם שלכם. הפרטים מולאו, ואפשר לעדכן אותם."); return false; }
-  d.prev = r.locked ? { locked: true } : { needPhone: true, hint: r.hint, msg: "", byName: !!r.byName, paid: !!r.paid };
+  d.prev = r.locked ? { locked: true } : { needPhone: true, hint: r.hint, msg: "", byName: !!r.byName, paid: !!r.paid, ref: r.ref };
   rerenderReg(host); return false;
 }
 function prevBox(d) {
@@ -481,7 +481,7 @@ function prevBox(d) {
 }
 function applyPrev(d, r) {
   const x = r.data || {}, keep = f => f && f.fileId ? { keep: true, fileId: f.fileId, name: f.name || "", mime: f.type || "" } : null;
-  d.editOf = { id: r.memberId, token: r.token, at: r.at, planName: r.planName, paid: !!r.paid }; d.prev = null;
+  d.editOf = { id: r.memberId, token: r.token, at: r.at, planName: r.planName, paid: !!r.paid, byName: !!r.byName }; d.prev = null; d.prevIgnoreRef = null;
   const fill = (to, from) => { if (!to || !from) return; ["first", "last", "id", "dob", "phone", "email", "gender", "rel", "release"].forEach(k => { if (!to[k] && from[k]) to[k] = from[k]; }); if (!to.photo && from.photo) to.photo = keep(from.photo); };
   fill(d.primary, x.primary);
   const a = x.address || {}; ["street", "house", "city", "zip"].forEach(k => { if (!d.address[k] && a[k]) d.address[k] = a[k]; });
@@ -552,7 +552,7 @@ function renderReg(container) {
     ${relaxed() ? `<div class="notice warn">מצב בדיקה: בדיקת תקינות של מספרי ת"ז וטלפון כבויה.</div>` : ""}
     ${d.byAdmin ? `<div class="notice info">רישום בקופה על ידי <b>${esc(S.admin?.name)}</b>. הרישום יישמר עם שמך.</div>` : ""}
     <ol class="steps">${steps.map((s, i) => `<li class="${i === d.step ? "on" : i < d.step ? "done" : ""}">${i + 1}. ${s}</li>`).join("")}</ol>
-    ${d.editOf && ["פרטים אישיים", "בני משפחה", "מסמכים", "סיכום"].includes(key) ? `<div class="notice info">אתם מעדכנים את הרישום הקודם שלכם${d.editOf.at ? ` מ-${esc(fmtDate(d.editOf.at))}` : ""}${d.editOf.planName ? ` (${esc(d.editOf.planName)})` : ""}. מה שתשלחו יחליף אותו, ולא ייפתח מנוי נוסף.${d.editOf.paid ? " הרישום הקודם כבר שולם, ולכן העדכון יישלח לאישור המזכירות. לטיפול בהפרש בתשלום, אם יש, התקשרו לקבלה בבריכה." : ""}</div>` : ""}
+    ${d.editOf && ["פרטים אישיים", "בני משפחה", "מסמכים", "סיכום"].includes(key) ? `<div class="notice info">אתם מעדכנים את הרישום הקודם שלכם${d.editOf.at ? ` מ-${esc(fmtDate(d.editOf.at))}` : ""}${d.editOf.planName ? ` (${esc(d.editOf.planName)})` : ""}. מה שתשלחו יחליף אותו, ולא ייפתח מנוי נוסף.${d.editOf.paid ? " הרישום הקודם כבר שולם, ולכן העדכון יישלח לאישור המזכירות. לטיפול בהפרש בתשלום, אם יש, התקשרו לקבלה בבריכה." : ""}${d.editOf.byName && key === "פרטים אישיים" ? `<div class="row" style="margin-top:8px"><button type="button" class="btn ghost sm" id="editNotMe">זה לא הרישום שלי, אני רישום חדש</button></div>` : ""}</div>` : ""}
     <div id="stepBody">${body}</div>
     <div class="nav"><button class="btn ghost" id="back" ${d.step === 0 ? "disabled" : ""}>הקודם</button>
       ${key === "סיכום" ? "" : `<button class="btn" id="next">המשך</button>`}</div></div>`;
@@ -753,11 +753,15 @@ function bindStep(d, host) {
     try { const r = await call("api_regFind", { id: d.primary.id, first: d.primary.first, last: d.primary.last, phone: d.primary.phone, oldPhone: old });
       if (r.token) { applyPrev(d, r); toast("מצאנו את הרישום הקודם. הפרטים שלו מולאו, ואפשר לעדכן אותם."); }
       else if (r.locked) d.prev = { locked: true };
-      else if (r.found) d.prev = { needPhone: true, hint: r.hint, byName: !!r.byName, paid: !!r.paid, msg: r.wrong ? `המספר לא תואם למה שרשום ברישום הקודם.${r.left > 0 ? ` נשארו ${r.left} ניסיונות.` : ""}` : "" };
+      else if (r.found) d.prev = { needPhone: true, hint: r.hint, byName: !!r.byName, paid: !!r.paid, ref: r.ref, msg: r.wrong ? `המספר לא תואם למה שרשום ברישום הקודם.${r.left > 0 ? ` נשארו ${r.left} ניסיונות.` : ""}` : "" };
       else d.prev = null;
     } catch (e) { d.prev = { ...(d.prev || {}), msg: errMsg(e) }; }
     rerenderReg(host); };
-  const pn = $("#prevNotMe", host); if (pn) pn.onclick = () => { collect(d); d.prevIgnore = prevKeyOf(d); d.prev = null; rerenderReg(host); toast("בסדר, ממשיכים ברישום חדש."); };
+  const en = $("#editNotMe", host); if (en) en.onclick = () => { collect(d);
+    const nd = newDraft(false), p = d.primary; Object.assign(nd, { step: d.step, catId: d.catId, planId: d.planId, sh: d.sh });
+    Object.assign(nd.primary, { first: p.first, last: p.last }); nd.prevIgnoreRef = d.editOf.id; if (nd.sh) nd.sh.appliedPlan = null;
+    S.reg = nd; rerenderReg(host); toast("בסדר, ממשיכים ברישום חדש. מלאו את הפרטים."); };
+  const pn = $("#prevNotMe", host); if (pn) pn.onclick = () => { collect(d); d.prevIgnore = prevKeyOf(d); d.prevIgnoreRef = d.prev && d.prev.ref; d.prev = null; rerenderReg(host); toast("בסדר, ממשיכים ברישום חדש."); };
   $("#back", host).onclick = () => { collect(d); d.step = Math.max(0, d.step - 1); rerenderReg(host); };
   ["sefach", "cat"].forEach(k => { const f = $("#file_" + k, host); if (f) f.onchange = () => handleUpload(k, f.files[0]); });
   $$("[data-solfile]", host).forEach(f => f.onchange = () => handleUpload("sol" + f.dataset.solfile, f.files[0]));
