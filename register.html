@@ -194,7 +194,7 @@ body:not(.mode-admin) #goAdmin{display:none}
   <div class="lanes" aria-hidden="true"></div>
 </header>
 <main id="app"><div class="card narrow"><p class="muted">טוען את המערכת…</p></div></main>
-<div class="local-note">בריכת כפר האורנים · רישום מנויים · גרסה 0.19</div>
+<div class="local-note">בריכת כפר האורנים · רישום מנויים · גרסה 0.20</div>
 <div id="modalRoot"></div>
 <script>
 "use strict";
@@ -202,7 +202,7 @@ body:not(.mode-admin) #goAdmin{display:none}
    בריכת כפר האורנים – מערכת רישום מנויים (גרסה מקוונת)
    הדף רץ כאפליקציית אינטרנט של Google Apps Script. הנתונים נשמרים בגוגל שיטס ובגוגל דרייב.
    ===================================================================== */
-const APP_VERSION = "0.19";
+const APP_VERSION = "0.20";
 
 /* ============ server calls ============ */
 const PUBLIC_ACTIONS = { api_public: "public", api_register: "register", api_payStart: "payStart", api_shLookup: "shLookup", api_shVerify: "shVerify", api_regFind: "regFind" };
@@ -453,7 +453,8 @@ const prevCheckOn = d => !d.byAdmin && !d.editOf && stepKey(d) === "פרטים �
 const prevKeyOf = d => [d.primary.id, d.primary.first, d.primary.last, d.primary.phone].map(x => String(x || "").trim()).join("|");
 async function prevCheck(d, host) {
   const k = prevKeyOf(d), p = d.primary;
-  if (!p.id && !(p.first && p.last && p.phone)) return true;
+  if (!p.id && !(p.first && p.last)) return true;
+  if (d.prevIgnore === k) return true;
   if (d.prevKey === k) {
     if (d.prev && d.prev.locked) return markErr(["p_id"], "כבר קיים מנוי לעונה הזו על שמכם, והוא כבר שולם או אושר. לשינויים פנו למזכירות הבריכה.");
     if (d.prev && d.prev.needPhone) return markErr(["prev_phone"], "כדי להמשיך, אמתו את הרישום הקודם שלכם עם מספר הטלפון שרשמתם בו.");
@@ -465,22 +466,22 @@ async function prevCheck(d, host) {
   d.prevKey = k;
   if (!r.found) { d.prev = null; return true; }
   if (r.token) { applyPrev(d, r); rerenderReg(host); toast("מצאנו את הרישום הקודם שלכם. הפרטים מולאו, ואפשר לעדכן אותם."); return false; }
-  d.prev = r.locked ? { locked: true } : { needPhone: true, hint: r.hint, msg: "" };
+  d.prev = r.locked ? { locked: true } : { needPhone: true, hint: r.hint, msg: "", byName: !!r.byName, paid: !!r.paid };
   rerenderReg(host); return false;
 }
 function prevBox(d) {
   const x = d.prev; if (!x || d.prevKey !== prevKeyOf(d)) return "";
   if (x.locked) return `<div class="notice warn">כבר קיים מנוי לעונה הזו על שמכם, והוא כבר שולם או אושר, ולכן אי אפשר לרשום אותו שוב או לשנות אותו כאן. לשינויים פנו למזכירות הבריכה.</div>`;
-  return `<div class="notice warn"><b>כבר נרשמתם העונה.</b> מצאנו רישום קודם על שמכם שעוד לא שולם. כדי לא לפתוח מנוי כפול, נעדכן את הרישום הקודם במקום ליצור חדש.
+  return `<div class="notice warn"><b>כבר נרשמתם העונה.</b> מצאנו רישום קודם על ${x.byName ? "השם הזה" : "מספר תעודת הזהות הזה"}${x.paid ? ", והוא כבר שולם" : ""}. כדי לא לפתוח מנוי כפול, נעדכן את הרישום הקודם במקום ליצור חדש.${x.paid ? " העדכון ייכנס לתוקף רק אחרי שהמזכירות תאשר אותו." : ""}
     כדי לוודא שזה אתם, הקלידו את מספר הטלפון שרשמתם ברישום הקודם${x.hint ? ` (מסתיים ב-${esc(x.hint)})` : ""}.
     <div class="grid" style="margin-top:8px"><label class="f"><span class="req">הטלפון מהרישום הקודם</span><input type="tel" id="prev_phone" placeholder="05X-XXXXXXX"></label></div>
-    <div class="row"><button type="button" class="btn sm" id="prevVerify">אימות ועדכון הרישום הקודם</button></div>
+    <div class="row"><button type="button" class="btn sm" id="prevVerify">אימות ועדכון הרישום הקודם</button>${x.byName ? `<button type="button" class="btn ghost sm" id="prevNotMe">זה לא אני, זה רישום חדש</button>` : ""}</div>
     <div class="small" style="margin-top:6px">${esc(x.msg || "")}</div>
     <div class="small muted" style="margin-top:6px">הקלדתם מספר ת"ז שגוי? תקנו אותו למעלה ולחצו "המשך". לא זוכרים את הטלפון? פנו למזכירות.</div></div>`;
 }
 function applyPrev(d, r) {
   const x = r.data || {}, keep = f => f && f.fileId ? { keep: true, fileId: f.fileId, name: f.name || "", mime: f.type || "" } : null;
-  d.editOf = { id: r.memberId, token: r.token, at: r.at, planName: r.planName }; d.prev = null;
+  d.editOf = { id: r.memberId, token: r.token, at: r.at, planName: r.planName, paid: !!r.paid }; d.prev = null;
   const fill = (to, from) => { if (!to || !from) return; ["first", "last", "id", "dob", "phone", "email", "gender", "rel", "release"].forEach(k => { if (!to[k] && from[k]) to[k] = from[k]; }); if (!to.photo && from.photo) to.photo = keep(from.photo); };
   fill(d.primary, x.primary);
   const a = x.address || {}; ["street", "house", "city", "zip"].forEach(k => { if (!d.address[k] && a[k]) d.address[k] = a[k]; });
@@ -551,7 +552,7 @@ function renderReg(container) {
     ${relaxed() ? `<div class="notice warn">מצב בדיקה: בדיקת תקינות של מספרי ת"ז וטלפון כבויה.</div>` : ""}
     ${d.byAdmin ? `<div class="notice info">רישום בקופה על ידי <b>${esc(S.admin?.name)}</b>. הרישום יישמר עם שמך.</div>` : ""}
     <ol class="steps">${steps.map((s, i) => `<li class="${i === d.step ? "on" : i < d.step ? "done" : ""}">${i + 1}. ${s}</li>`).join("")}</ol>
-    ${d.editOf && ["פרטים אישיים", "בני משפחה", "מסמכים", "סיכום"].includes(key) ? `<div class="notice info">אתם מעדכנים את הרישום הקודם שלכם${d.editOf.at ? ` מ-${esc(fmtDate(d.editOf.at))}` : ""}${d.editOf.planName ? ` (${esc(d.editOf.planName)})` : ""}. מה שתשלחו יחליף אותו, ולא ייפתח מנוי נוסף.</div>` : ""}
+    ${d.editOf && ["פרטים אישיים", "בני משפחה", "מסמכים", "סיכום"].includes(key) ? `<div class="notice info">אתם מעדכנים את הרישום הקודם שלכם${d.editOf.at ? ` מ-${esc(fmtDate(d.editOf.at))}` : ""}${d.editOf.planName ? ` (${esc(d.editOf.planName)})` : ""}. מה שתשלחו יחליף אותו, ולא ייפתח מנוי נוסף.${d.editOf.paid ? " הרישום הקודם כבר שולם, ולכן העדכון יישלח לאישור המזכירות. לטיפול בהפרש בתשלום, אם יש, התקשרו לקבלה בבריכה." : ""}</div>` : ""}
     <div id="stepBody">${body}</div>
     <div class="nav"><button class="btn ghost" id="back" ${d.step === 0 ? "disabled" : ""}>הקודם</button>
       ${key === "סיכום" ? "" : `<button class="btn" id="next">המשך</button>`}</div></div>`;
@@ -677,7 +678,7 @@ function stepSummary(d) {
     action = price === 0 ? `<button class="btn" id="saveDesk">שמירת הרישום</button>`
       : `<h3>תשלום</h3>${payFields(d.deskPay, price, true)}
         <button class="btn" id="saveDesk">שמירת הרישום</button>`;
-  } else action = `<input type="text" id="website" tabindex="-1" autocomplete="off" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip-path:inset(50%);pointer-events:none;inset-inline-start:0" aria-hidden="true"><button class="btn" id="submitFree">שליחת הרישום${cat.approval ? " לאישור" : ""}</button>`;
+  } else action = `<input type="text" id="website" tabindex="-1" autocomplete="off" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip-path:inset(50%);pointer-events:none;inset-inline-start:0" aria-hidden="true"><button class="btn" id="submitFree">${d.editOf && d.editOf.paid ? "שליחת העדכון לאישור המזכירות" : `שליחת הרישום${cat.approval ? " לאישור" : ""}`}</button>`;
   return `<h2>סיכום הרישום</h2>${summaryRows(d)}
   <div class="spread" style="margin-top:14px"><span class="muted">לתשלום</span><span class="total">${ils(price)}</span></div>
   ${cat.approval ? `<div class="notice info">מנוי "${esc(cat.name)}" נכנס לתוקף אחרי שהמזכירות מאמתת את המסמך (${esc(cat.docLabel || "")}).</div>` : ""}
@@ -752,10 +753,11 @@ function bindStep(d, host) {
     try { const r = await call("api_regFind", { id: d.primary.id, first: d.primary.first, last: d.primary.last, phone: d.primary.phone, oldPhone: old });
       if (r.token) { applyPrev(d, r); toast("מצאנו את הרישום הקודם. הפרטים שלו מולאו, ואפשר לעדכן אותם."); }
       else if (r.locked) d.prev = { locked: true };
-      else if (r.found) d.prev = { needPhone: true, hint: r.hint, msg: r.wrong ? `המספר לא תואם למה שרשום ברישום הקודם.${r.left > 0 ? ` נשארו ${r.left} ניסיונות.` : ""}` : "" };
+      else if (r.found) d.prev = { needPhone: true, hint: r.hint, byName: !!r.byName, paid: !!r.paid, msg: r.wrong ? `המספר לא תואם למה שרשום ברישום הקודם.${r.left > 0 ? ` נשארו ${r.left} ניסיונות.` : ""}` : "" };
       else d.prev = null;
     } catch (e) { d.prev = { ...(d.prev || {}), msg: errMsg(e) }; }
     rerenderReg(host); };
+  const pn = $("#prevNotMe", host); if (pn) pn.onclick = () => { collect(d); d.prevIgnore = prevKeyOf(d); d.prev = null; rerenderReg(host); toast("בסדר, ממשיכים ברישום חדש."); };
   $("#back", host).onclick = () => { collect(d); d.step = Math.max(0, d.step - 1); rerenderReg(host); };
   ["sefach", "cat"].forEach(k => { const f = $("#file_" + k, host); if (f) f.onchange = () => handleUpload(k, f.files[0]); });
   $$("[data-solfile]", host).forEach(f => f.onchange = () => handleUpload("sol" + f.dataset.solfile, f.files[0]));
@@ -883,7 +885,7 @@ async function submitRegistration(d, pay, honeypot) {
     } else {
       const p = draftPayload(d); p.website = honeypot || "";
       const r = await call("api_register", p);
-      doneScreen(d, { updated: !!r.updated, primary: d.primary, status: r.status, source: "self", catId: d.catId, kind: planById(d.planId)?.kind || "", soldiers: isCard(planById(d.planId)) ? [] : d.soldiers, price: r.price, payInstructions: r.payInstructions, memberId: r.id, payToken: r.payToken, onlinePay: r.onlinePay }, null);
+      doneScreen(d, { updated: !!r.updated, pendingApproval: !!r.pendingApproval, oldPrice: r.oldPrice, paidAmount: r.paid, primary: d.primary, status: r.status, source: "self", catId: d.catId, kind: planById(d.planId)?.kind || "", soldiers: isCard(planById(d.planId)) ? [] : d.soldiers, price: r.price, payInstructions: r.payInstructions, memberId: r.id, payToken: r.payToken, onlinePay: r.onlinePay }, null);
     }
   } catch (e) {
     if (errEl()) errEl().textContent = errMsg(e);
@@ -892,13 +894,14 @@ async function submitRegistration(d, pay, honeypot) {
 }
 function doneScreen(d, rec, receipt) {
   const pending = rec.status === "pending_approval" || rec.status === "paid_pending";
-  const msg = rec.source === "desk" ? `הרישום נשמר${rec.status === "pending_payment" ? ". המנוי ממתין לתשלום" : rec.payment?.note ? ` (${esc(rec.payment.note)})` : ""}.`
+  const msg = rec.pendingApproval ? `העדכון לרישום שלכם נקלט, אבל הוא עוד לא בתוקף. <b>התקשרו לקבלה בבריכה</b> כדי לטפל בתשלום${Number(rec.price) !== Number(rec.paidAmount) ? ` (שילמתם ${ils(rec.paidAmount)}, והמנוי המעודכן עולה ${ils(rec.price)})` : ""}. אחרי שהמזכירות תאשר את העדכון הוא ייכנס לתוקף. עד אז הרישום הקודם נשאר כמו שהוא.`
+    : rec.source === "desk" ? `הרישום נשמר${rec.status === "pending_payment" ? ". המנוי ממתין לתשלום" : rec.payment?.note ? ` (${esc(rec.payment.note)})` : ""}.`
     : rec.status === "pending_payment" && rec.onlinePay ? `הרישום נקלט. הסכום לתשלום: <b>${ils(rec.price)}</b>. אפשר לשלם עכשיו באשראי בדף התשלום המאובטח.`
     : rec.status === "pending_payment" ? `הרישום נקלט. הסכום לתשלום: <b>${ils(rec.price)}</b>.<br>${esc(rec.payInstructions || "")}`
     : rec.status === "pending_approval" ? `הרישום נקלט. המזכירות תאמת את המסמך (${esc(catById(rec.catId)?.docLabel || "")}) ותעדכן את המנוי.`
     : rec.status === "paid_pending" ? `התשלום התקבל. המנוי ייכנס לתוקף אחרי אימות המסמך (${esc(catById(rec.catId)?.docLabel || "")}).` : rec.kind === "card" ? `התשלום התקבל והכרטיסייה בתוקף.` : `התשלום התקבל והמנוי פעיל.`;
   const solMsg = rec.soldiers?.length && rec.source !== "desk" ? ` ${rec.soldiers.length === 1 ? "החייל/ת שצורף/ה ייכנס/תיכנס" : "החיילים שצורפו ייכנסו"} למנוי אחרי אימות תעודת החוגר.` : "";
-  const html = `<div class="card ${d.byAdmin ? "" : "narrow"}"><div class="notice ${pending ? "warn" : "ok"}"><b>תודה, ${esc(rec.primary.first)}!</b> ${rec.updated ? "הרישום הקודם שלכם עודכן, ולא נפתח מנוי נוסף. " : ""}${msg}${solMsg}</div>
+  const html = `<div class="card ${d.byAdmin ? "" : "narrow"}"><div class="notice ${pending ? "warn" : "ok"}"><b>תודה, ${esc(rec.primary.first)}!</b> ${rec.updated && !rec.pendingApproval ? "הרישום הקודם שלכם עודכן, ולא נפתח מנוי נוסף. " : ""}${msg}${solMsg}</div>
     ${receipt ? `<div class="row" style="margin-top:12px"><button class="btn" data-preview="${receipt.no}">קבלה ${receipt.no} · תצוגה מקדימה והדפסה</button></div>` : ""}
     ${rec.status === "pending_payment" && rec.onlinePay && rec.payToken ? payNowBox(rec.memberId, rec.payToken) : ""}
     <div class="row" style="margin-top:16px"><button class="btn ${rec.onlinePay && rec.status === "pending_payment" ? "ghost" : ""}" id="again">${d.byAdmin ? "רישום נוסף בקופה" : "רישום משפחה נוספת"}</button></div></div>`;
@@ -1050,7 +1053,7 @@ function dashHtml() {
   const ms = liveMembers(), persons = ms.reduce((s, m) => s + pcount(m), 0), cardN = ms.filter(m => m.kind === "card").length;
   const sum = f => ms.filter(f).reduce((s, m) => s + (Number(m.payment?.amount) || 0), 0);
   const online = sum(m => ["online_card", "pay_link", "transfer"].includes(m.payment?.method)), cash = sum(m => m.payment?.method === "desk_cash"), card = sum(m => m.payment?.method === "desk_card");
-  const pend = S.members.filter(m => m.status === "pending_approval" || m.status === "paid_pending" || solPending(m)).length;
+  const pend = S.members.filter(m => m.status === "pending_approval" || m.status === "paid_pending" || solPending(m) || m.pendingUpdate).length;
   const unpaid = S.members.filter(m => m.status === "pending_payment"), unpaidSum = unpaid.reduce((s, m) => s + (Number(m.price) || 0), 0);
   const byPlan = {}; ms.forEach(m => { const k = m.planName + "|" + m.catName; byPlan[k] = byPlan[k] || { plan: m.planName, cat: m.catName, n: 0, p: 0, amt: 0 }; byPlan[k].n++; byPlan[k].p += pcount(m); byPlan[k].amt += Number(m.payment?.amount) || 0; });
   const rows = Object.values(byPlan).sort((a, b) => b.n - a.n);
@@ -1091,7 +1094,7 @@ function reportData(from, to) {
   const unpaid = all.filter(m => m.status === "pending_payment");
   return { regs, paid, byMethod, g, credit, total, byPlan: Object.values(byPlan).sort((a, b) => b.n - a.n), byAdmin, unpaid,
     persons: regs.reduce((s, m) => s + pcount(m), 0), soldiers: regs.reduce((s, m) => s + (m.soldiers || []).length, 0),
-    pendingDocs: all.filter(m => m.status === "pending_approval" || m.status === "paid_pending" || solPending(m)).length };
+    pendingDocs: all.filter(m => m.status === "pending_approval" || m.status === "paid_pending" || solPending(m) || m.pendingUpdate).length };
 }
 function reportHtml(from, to) {
   const d = reportData(from, to), st = S.settings || {};
@@ -1159,7 +1162,7 @@ function membersHtml() {
   ${list.length ? `<div class="tablewrap"><table class="data"><tr><th>בעל/ת המנוי</th><th>ת"ז</th><th>טלפון</th><th>סוג חבר</th><th>מנוי</th><th>נפשות</th><th>סכום</th><th>סטטוס</th><th>תשלום</th><th>הוזן על ידי</th><th>תאריך</th></tr>
   ${list.map(m => `<tr class="click" data-mid="${m.id}"><td>${esc(m.primary?.first + " " + m.primary?.last)}</td><td class="num">${esc(m.primary?.id)}</td><td class="num">${esc(m.primary?.phone)}</td>
     <td>${esc(m.catName)}</td><td>${esc(m.planName)}</td><td class="num">${m.kind === "card" ? "—" : m.persons || 1}</td><td class="num">${ils(m.payment?.amount)}</td>
-    <td><span class="pill ${STATUS[m.status]?.[1] || "info"}">${esc(STATUS[m.status]?.[0] || m.status)}</span>${solPending(m) ? ` <span class="pill warn">חייל ממתין לאימות</span>` : ""}</td><td class="small">${payLabel(m)}</td>
+    <td><span class="pill ${STATUS[m.status]?.[1] || "info"}">${esc(STATUS[m.status]?.[0] || m.status)}</span>${solPending(m) ? ` <span class="pill warn">חייל ממתין לאימות</span>` : ""}${m.pendingUpdate ? ` <span class="pill warn">עדכון ממתין לאישור</span>` : ""}</td><td class="small">${payLabel(m)}</td>
     <td class="small">${esc(adminName(m.createdBy))}</td><td class="num small">${fmtDate(m.createdAt)}</td></tr>`).join("")}</table></div>` : `<div class="notice info">אין רישומים שתואמים לסינון.</div>`}`;
 }
 function bindMembers() {
@@ -1241,6 +1244,17 @@ function openMemberEdit(id) {
   };
   render();
 }
+function pendingUpdateBox(m) {
+  const u = m.pendingUpdate.data || {}, paid = Number(m.payment?.amount) || 0, diff = (Number(u.price) || 0) - paid;
+  const ppl = [["בעל/ת המנוי", u.primary], ...(u.spouse ? [["בן/בת זוג", u.spouse]] : []), ...(u.extras || []).map(c => [c.rel || "בן משפחה", c]), ...(u.soldiers || []).map(c => ["חייל/ת", c])].filter(x => x[1]);
+  const okBtn = can("approve") || can("editMember");
+  return `<div class="notice warn"><b>עדכון ממתין לאישור</b> · נשלח דרך הקישור ב-${esc(fmtDate(m.pendingUpdate.at))}. המנוי כבר שולם, ולכן העדכון לא בתוקף עד שתאשר אותו.
+    <p class="small" style="margin:6px 0">${esc(u.catName || "")} · ${esc(u.planName || "")} · ${ils(u.price)} (עכשיו: ${esc(m.planName)} ${ils(m.price)}, שולם ${ils(paid)})${diff ? ` · <b>${diff > 0 ? `הפרש לתשלום ${ils(diff)}` : `הפרש להחזר ${ils(-diff)}`}</b>` : ""}</p>
+    <div class="tablewrap"><table class="data" style="min-width:0"><tr><th>תפקיד</th><th>שם</th><th>ת"ז</th><th>תאריך לידה</th><th>טלפון</th></tr>
+    ${ppl.map(([rl, p]) => `<tr><td>${esc(rl)}</td><td>${esc((p.first || "") + " " + (p.last || ""))}</td><td class="num">${esc(p.id || "—")}</td><td class="num">${fmtDay(p.dob)}</td><td class="num">${esc(p.phone || "")}</td></tr>`).join("")}</table></div>
+    <p class="small" style="margin:6px 0"><b>כתובת:</b> ${esc(`${u.address?.street || ""} ${u.address?.house || ""}, ${u.address?.city || ""}`)}${u.primary?.email ? ` · <b>דוא"ל:</b> ${esc(u.primary.email)}` : ""}</p>
+    ${okBtn ? `<div class="row"><button class="btn sm" id="mUpdOk">אישור העדכון${diff ? " (אחרי טיפול בהפרש)" : ""}</button><button class="btn ghost sm" id="mUpdNo">דחיית העדכון</button></div>` : ""}</div>`;
+}
 function openMember(id) {
   const m = S.members.find(x => x.id === id); if (!m) return; const cat = catById(m.catId);
   const people = [["בעל/ת המנוי", m.primary], ...(m.spouse ? [["בן/בת זוג", m.spouse]] : []), ...(m.extras || []).map((c, i) => [c.rel === "ילד/ה" && c.gender ? (c.gender === "זכר" ? "ילד" : "ילדה") : c.rel || `בן משפחה ${i + 1}`, c]), ...(m.soldiers || []).map(c => [`${c.gender === "נקבה" ? "חיילת" : c.gender === "זכר" ? "חייל" : "חייל/ת"} (שירות חובה בלבד) · ${c.verified ? "אומת" : "ממתין לאימות"}`, c])];
@@ -1254,6 +1268,7 @@ function openMember(id) {
     <p class="small"><b>תשלום:</b> ${payLabel(m) || "—"}${m.rulesAcceptedAt ? ` · <b>תקנון:</b> אושר ${fmtDate(m.rulesAcceptedAt)}` : ""}</p>
     ${m.shareholder ? `<p class="small"><b>מולא מרשימת בעלי הזכות למנוי מייסד</b> (מס' ${esc(m.shareholder.no)})${m.shareholder.changes && m.shareholder.changes.length ? ` · <b>שינויים מול הרשימה:</b> ${m.shareholder.changes.map(esc).join(" · ")}` : " · ללא שינויים מול הרשימה"}</p>` : ""}
     ${m.status === "pending_payment" && (can("desk") || can("editMember")) ? `<div class="notice warn"><b>ממתין לתשלום של ${ils(m.price)}.</b> אחרי שהמנוי שילם (במסוף, במזומן או בקישור), רשום כאן את התשלום.<div id="payBox" style="margin-top:8px" class="row"><button class="btn sm" id="mPay">רישום תשלום ידני</button>${S.onlinePayAdmin ? `<button class="btn ghost sm" id="mLink">קישור לתשלום באשראי</button>${m.checkoutId ? `<button class="btn ghost sm" id="mCheck">בדיקת סטטוס תשלום</button>` : ""}` : ""}</div><div id="linkBox"></div></div>` : ""}
+    ${m.pendingUpdate ? pendingUpdateBox(m) : ""}
     <h3>מסמכים</h3><div class="docs">${docLink(m.docs?.cat, cat?.docLabel || "מסמך")}${docLink(m.docs?.sefach, "ספח ת\"ז")}${(m.soldiers || []).map(c => docLink(c.hoger, "תעודת חוגר · " + c.first)).join("")}${!m.docs?.cat && !m.docs?.sefach && !(m.soldiers || []).some(c => c.hoger) ? `<span class="muted small">לא הועלו מסמכים</span>` : ""}</div>
     <h3>היסטוריה</h3><ul class="small">${(m.history || []).map(h => `<li>${fmtDate(h.at)} · ${esc(h.action)} · ${esc(adminName(h.by))}</li>`).join("")}</ul>
     ${can("editMember") || can("approve") ? `<label class="f" style="margin-top:8px"><span>הערת מנהל</span><input type="text" id="mNote" value="${esc(m.adminNote || "")}"></label>` : ""}
@@ -1272,6 +1287,8 @@ function openMember(id) {
       catch (e) { $("#err").textContent = errMsg(e); $$("#modalRoot button").forEach(b => b.disabled = false); } };
     const sn = $("#mSaveNote"); if (sn) sn.onclick = () => act("note");
     const ap = $("#mApprove"); if (ap) ap.onclick = () => act("approve");
+    const au = $("#mUpdOk"); if (au) au.onclick = () => act("approveUpdate");
+    const ru = $("#mUpdNo"); if (ru) ru.onclick = () => { $("#err").innerHTML = `העדכון יימחק והרישום הקודם יישאר. אפשר לרשום את הסיבה בהערה. <button class="btn danger sm" id="mUpdNo2">אישור דחיית העדכון</button>`; $("#mUpdNo2").onclick = () => act("rejectUpdate"); };
     const rj = $("#mReject"); if (rj) rj.onclick = () => { $("#err").innerHTML = `${m.payment?.amount ? "המנוי שולם. החזר כספי נעשה בנפרד. " : ""}רשום את סיבת הדחייה בהערה ולחץ שוב. <button class="btn danger sm" id="mReject2">אישור דחייה</button>`;
       $("#mReject2").onclick = () => act("reject"); };
     const so = $("#mSolOk"); if (so) so.onclick = () => act("solOk");
