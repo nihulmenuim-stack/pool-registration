@@ -194,7 +194,7 @@ body:not(.mode-admin) #goAdmin{display:none}
   <div class="lanes" aria-hidden="true"></div>
 </header>
 <main id="app"><div class="card narrow"><p class="muted">טוען את המערכת…</p></div></main>
-<div class="local-note">בריכת כפר האורנים · רישום מנויים · גרסה 0.17</div>
+<div class="local-note">בריכת כפר האורנים · רישום מנויים · גרסה 0.18</div>
 <div id="modalRoot"></div>
 <script>
 "use strict";
@@ -202,7 +202,7 @@ body:not(.mode-admin) #goAdmin{display:none}
    בריכת כפר האורנים – מערכת רישום מנויים (גרסה מקוונת)
    הדף רץ כאפליקציית אינטרנט של Google Apps Script. הנתונים נשמרים בגוגל שיטס ובגוגל דרייב.
    ===================================================================== */
-const APP_VERSION = "0.17";
+const APP_VERSION = "0.18";
 
 /* ============ server calls ============ */
 const PUBLIC_ACTIONS = { api_public: "public", api_register: "register", api_payStart: "payStart", api_shLookup: "shLookup", api_shVerify: "shVerify" };
@@ -571,7 +571,7 @@ function stepFamily(d) {
     <div class="grid">
       <label class="f"><span class="req">שם פרטי</span><input type="text" id="c${i}_first" value="${esc(c.first)}"></label>
       <label class="f"><span class="req">שם משפחה</span><input type="text" id="c${i}_last" value="${esc(c.last)}"></label>
-      <label class="f"><span>מספר תעודת זהות <small class="muted">(לילדים לא חובה – מופיע בספח)</small></span><input type="text" inputmode="numeric" maxlength="9" id="c${i}_id" value="${esc(c.id)}"></label>
+      <label class="f"><span>מספר תעודת זהות <small class="muted">(לילדים, לסבא ולסבתא לא חובה)</small></span><input type="text" inputmode="numeric" maxlength="9" id="c${i}_id" value="${esc(c.id)}"></label>
       <label class="f"><span class="req">תאריך לידה</span><input type="date" id="c${i}_dob" data-age="${i}" value="${esc(c.dob)}"></label>
       <label class="f"><span>קרבה</span><select id="c${i}_rel">${rels.map(r => `<option ${c.rel === r ? "selected" : ""}>${r}</option>`).join("")}</select></label>
       <label class="f" style="${c.rel === "סבא" || c.rel === "סבתא" ? "display:none" : ""}"><span class="req">מין</span><select id="c${i}_gender"><option value="">בחרו…</option>${["זכר", "נקבה"].map(g => `<option ${c.gender === g ? "selected" : ""}>${g}</option>`).join("")}</select></label>
@@ -675,7 +675,7 @@ function validate(d) {
   }
   if (key === "בני משפחה") {
     let bad = []; const ids = new Set([d.primary.id, plan.adults === 2 ? d.spouse.id : null].filter(Boolean));
-    d.extras.forEach((c, i) => { let b = checkPerson(`c${i}_`, c); if (c.rel === "ילד/ה" && !c.id) b = b.filter(x => x !== `c${i}_id`); if (!c.gender) b.push(`c${i}_gender`); bad = bad.concat(b); if (c.id && ids.has(c.id)) bad.push(`c${i}_id`); if (c.id) ids.add(c.id); });
+    d.extras.forEach((c, i) => { let b = checkPerson(`c${i}_`, c); if (["ילד/ה", "סבא", "סבתא"].includes(c.rel) && !c.id) b = b.filter(x => x !== `c${i}_id`); if (!c.gender) b.push(`c${i}_gender`); bad = bad.concat(b); if (c.id && ids.has(c.id)) bad.push(`c${i}_id`); if (c.id) ids.add(c.id); });
     d.soldiers.forEach((c, i) => { bad = bad.concat(checkPerson(`sol${i}_`, c)); if (!c.gender) bad.push(`sol${i}_gender`); if (c.id && ids.has(c.id)) bad.push(`sol${i}_id`); ids.add(c.id); });
     if (bad.length) return markErr(bad, "יש פרטים חסרים, או מספר ת\"ז לא תקין או כפול.");
     if (!d.byAdmin && (d.extras.some(c => !c.photo) || d.soldiers.some(c => !c.photo))) return markErr([], "יש להעלות תמונה על רקע לבן לכל בן משפחה.");
