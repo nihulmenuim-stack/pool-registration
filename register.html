@@ -194,7 +194,7 @@ body:not(.mode-admin) #goAdmin{display:none}
   <div class="lanes" aria-hidden="true"></div>
 </header>
 <main id="app"><div class="card narrow"><p class="muted">טוען את המערכת…</p></div></main>
-<div class="local-note">בריכת כפר האורנים · רישום מנויים · גרסה 0.21</div>
+<div class="local-note">בריכת כפר האורנים · רישום מנויים · גרסה 0.22</div>
 <div id="modalRoot"></div>
 <script>
 "use strict";
@@ -202,7 +202,7 @@ body:not(.mode-admin) #goAdmin{display:none}
    בריכת כפר האורנים – מערכת רישום מנויים (גרסה מקוונת)
    הדף רץ כאפליקציית אינטרנט של Google Apps Script. הנתונים נשמרים בגוגל שיטס ובגוגל דרייב.
    ===================================================================== */
-const APP_VERSION = "0.21";
+const APP_VERSION = "0.22";
 
 /* ============ server calls ============ */
 const PUBLIC_ACTIONS = { api_public: "public", api_register: "register", api_payStart: "payStart", api_shLookup: "shLookup", api_shVerify: "shVerify", api_regFind: "regFind" };
@@ -352,6 +352,7 @@ async function boot() {
   catch (e) { $("#app").innerHTML = `<div class="card narrow"><h2>המערכת לא זמינה כרגע</h2><p>${esc(errMsg(e))}</p><p class="muted">נסו לרענן את הדף בעוד כמה דקות.</p></div>`; return; }
   if (window.__PAYRESULT__ && S.mode === "reg") { S.ready = true; updateHeader(); renderPayResult(window.__PAYRESULT__); return; }
   if (S.mode === "admin") { S.token = ss("poolTok"); if (S.token) { try { await refreshAll(false); } catch (e) { S.token = null; } } }
+  else { try { const dr = await kvGet(DRAFT_KEY); if (dr && dr.d && dr.season === (S.settings?.season || "") && Date.now() - new Date(dr.at).getTime() < 60 * 864e5) S.draftOffer = dr; } catch (e) { } }
   S.ready = true; render();
   setInterval(() => { if (S.view === "admin" && S.token && !document.hidden && !$("#modalRoot").innerHTML && !$(".viewer") && !["system", "desk"].includes(S.adminTab) && !(document.activeElement && /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))) refreshAll().catch(() => {}); }, 45000);
 }
@@ -551,7 +552,9 @@ function renderReg(container) {
   host.innerHTML = `<div class="card ${container ? "" : "narrow"}">
     ${relaxed() ? `<div class="notice warn">מצב בדיקה: בדיקת תקינות של מספרי ת"ז וטלפון כבויה.</div>` : ""}
     ${d.byAdmin ? `<div class="notice info">רישום בקופה על ידי <b>${esc(S.admin?.name)}</b>. הרישום יישמר עם שמך.</div>` : ""}
+    ${!d.byAdmin && S.draftOffer && d.step === 0 && !d.catId ? draftOfferBox(S.draftOffer) : ""}
     <ol class="steps">${steps.map((s, i) => `<li class="${i === d.step ? "on" : i < d.step ? "done" : ""}">${i + 1}. ${s}</li>`).join("")}</ol>
+    ${!d.byAdmin && d.catId ? `<p class="small muted" style="margin:-4px 0 10px">הפרטים שמילאתם נשמרים אוטומטית במכשיר הזה. אם הרישום נקטע, פתחו שוב את הקישור באותו מכשיר ובאותו דפדפן, והמערכת תציע להמשיך מאיפה שעצרתם.</p>` : ""}
     ${d.editOf && ["פרטים אישיים", "בני משפחה", "מסמכים", "סיכום"].includes(key) ? `<div class="notice info">אתם מעדכנים את הרישום הקודם שלכם${d.editOf.at ? ` מ-${esc(fmtDate(d.editOf.at))}` : ""}${d.editOf.planName ? ` (${esc(d.editOf.planName)})` : ""}. מה שתשלחו יחליף אותו, ולא ייפתח מנוי נוסף.${d.editOf.paid ? " הרישום הקודם כבר שולם, ולכן העדכון יישלח לאישור המזכירות. לטיפול בהפרש בתשלום, אם יש, התקשרו לקבלה בבריכה." : ""}${d.editOf.byName && key === "פרטים אישיים" ? `<div class="row" style="margin-top:8px"><button type="button" class="btn ghost sm" id="editNotMe">זה לא הרישום שלי, אני רישום חדש</button></div>` : ""}</div>` : ""}
     <div id="stepBody">${body}</div>
     <div class="nav"><button class="btn ghost" id="back" ${d.step === 0 ? "disabled" : ""}>הקודם</button>
@@ -651,6 +654,7 @@ function stepDocs(d) {
   const cat = catById(d.catId), plan = planById(d.planId);
   const needSefach = needsSefach(d, plan), sefReq = needSefach && S.settings.requireSefach !== false && !d.byAdmin;
   return `<h2>מסמכים</h2>
+  ${!d.byAdmin ? `<p class="small muted">אין את המסמך כרגע? אפשר להמשיך ולהעלות אותו אחר כך. הרישום יישלח רק אחרי שכל המסמכים יועלו.</p>` : ""}
   ${cat.docRequired ? uploadBox("cat", cat.docLabel || "מסמך", `נדרש עבור מנוי "${esc(cat.name)}". תמונה (JPG/PNG) או PDF.`, !d.byAdmin) : ""}
   ${needSefach ? uploadBox("sefach", "ספח תעודת זהות", "לאימות גיל הילדים. אפשר לצלם בטלפון או לסרוק.", sefReq) : ""}
   ${d.byAdmin ? `<p class="small muted">ברישום בקופה העלאת מסמכים אינה חובה. אם ראית את המסמך המקורי, אפשר לציין זאת בהערה.</p>` : ""}
@@ -679,7 +683,9 @@ function stepSummary(d) {
       : `<h3>תשלום</h3>${payFields(d.deskPay, price, true)}
         <button class="btn" id="saveDesk">שמירת הרישום</button>`;
   } else action = `<input type="text" id="website" tabindex="-1" autocomplete="off" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip-path:inset(50%);pointer-events:none;inset-inline-start:0" aria-hidden="true"><button class="btn" id="submitFree">${d.editOf && d.editOf.paid ? "שליחת העדכון לאישור המזכירות" : `שליחת הרישום${cat.approval ? " לאישור" : ""}`}</button>`;
-  return `<h2>סיכום הרישום</h2>${summaryRows(d)}
+  const miss = missingUploads(d);
+  if (miss.length) action = action.replace('<button class="btn" id="submitFree">', '<button class="btn" id="submitFree" disabled>');
+  return `<h2>סיכום הרישום</h2>${miss.length ? `<div class="notice warn"><b>הרישום עוד לא נשלח.</b> כדי לשלוח אותו צריך להשלים:<ul style="margin:6px 0">${miss.map(m => `<li>${esc(m)}</li>`).join("")}</ul>חזרו לשלב המתאים בכפתור "הקודם" והעלו את מה שחסר. כל מה שמילאתם נשמר במכשיר הזה, ואפשר גם לסגור ולהשלים מאוחר יותר מאותו מכשיר.</div>` : ""}${summaryRows(d)}
   <div class="spread" style="margin-top:14px"><span class="muted">לתשלום</span><span class="total">${ils(price)}</span></div>
   ${cat.approval ? `<div class="notice info">מנוי "${esc(cat.name)}" נכנס לתוקף אחרי שהמזכירות מאמתת את המסמך (${esc(cat.docLabel || "")}).</div>` : ""}
   ${S.settings.rulesText ? `<h3 style="margin-top:18px">תקנון הבריכה</h3><div class="rules" tabindex="0">${esc(S.settings.rulesText)}</div>` : ""}
@@ -714,7 +720,6 @@ function validate(d) {
     let bad = checkPerson("p_", d.primary, { phoneReq: true }); ["street", "house", "city"].forEach(k => { if (!d.address[k]) bad.push("a_" + k); });
     if (plan.adults === 2) { bad = bad.concat(checkPerson("s_", d.spouse)); if (d.spouse.id && d.spouse.id === d.primary.id) bad.push("s_id"); }
     if (bad.length) return markErr(bad, relaxed() ? "יש שדות חסרים (מסומנים באדום)." : "יש שדות חסרים או שגויים (מסומנים באדום). מספר ת\"ז נבדק לפי ספרת הביקורת, וטלפון נייד צריך להיות בפורמט 05X-XXXXXXX.");
-    if (!d.byAdmin && (!d.primary.photo || (plan.adults === 2 && !d.spouse.photo))) return markErr([], plan.adults === 2 ? "יש להעלות תמונה על רקע לבן של בעל/ת המנוי ושל בן/בת הזוג." : "יש להעלות תמונה על רקע לבן של בעל/ת המנוי.");
     const dup = S.members.find(m => m.kind !== "card" && m.status !== "cancelled" && m.season === S.settings.season && m.primary?.id === d.primary.id);
     if (dup && !d.byAdmin && !relaxed()) return markErr(["p_id"], "כבר קיים מנוי פעיל לעונה הזו על מספר תעודת הזהות הזה. לשינויים פנו למזכירות.");
     if (dup && (d.byAdmin || relaxed()) && !d.dupOk) { d.dupOk = true; return markErr(["p_id"], "שים לב: כבר קיים מנוי לעונה הזו על ת\"ז זו. לחץ \"המשך\" שוב כדי לרשום בכל זאת."); }
@@ -725,25 +730,60 @@ function validate(d) {
     d.extras.forEach((c, i) => { let b = checkPerson(`c${i}_`, c); if (["ילד/ה", "סבא", "סבתא"].includes(c.rel) && !c.id) b = b.filter(x => x !== `c${i}_id`); if (!c.gender) b.push(`c${i}_gender`); bad = bad.concat(b); if (c.id && ids.has(c.id)) bad.push(`c${i}_id`); if (c.id) ids.add(c.id); });
     d.soldiers.forEach((c, i) => { bad = bad.concat(checkPerson(`sol${i}_`, c)); if (!c.gender) bad.push(`sol${i}_gender`); if (c.id && ids.has(c.id)) bad.push(`sol${i}_id`); ids.add(c.id); });
     if (bad.length) return markErr(bad, "יש פרטים חסרים, או מספר ת\"ז לא תקין או כפול.");
-    if (!d.byAdmin && (d.extras.some(c => !c.photo) || d.soldiers.some(c => !c.photo))) return markErr([], "יש להעלות תמונה על רקע לבן לכל בן משפחה.");
-    if (!d.byAdmin && d.soldiers.some(c => !c.hoger)) return markErr([], "יש להעלות צילום תעודת חוגר לכל חייל/ת שצורף/ה.");
     return true;
   }
   if (key === "מסמכים") {
-    if (d.byAdmin) return true;
-    if (cat.docRequired && !d.docs.cat) return markErr([], `יש להעלות ${cat.docLabel || "את המסמך הנדרש"}.`);
-    if (needsSefach(d, plan) && S.settings.requireSefach !== false && !d.docs.sefach) return markErr([], "יש להעלות את ספח תעודת הזהות.");
     return true;
   }
   return true;
 }
 function renderRegIn(host) { if (host === $("#app")) renderReg(); else renderReg(host); }
-function rerenderReg(host) { if (host === $("#app")) renderReg(); else renderReg(host); window.scrollTo(0, 0); navRecord(); }
+function rerenderReg(host) { if (host === $("#app")) renderReg(); else renderReg(host); window.scrollTo(0, 0); navRecord(); saveDraftSoon(); }
+const DRAFT_KEY = "regDraft";
+function idb_() { return new Promise((res, rej) => { try { const r = indexedDB.open("poolReg", 1); r.onupgradeneeded = () => r.result.createObjectStore("kv"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); } }); }
+async function kvGet(k) { const db = await idb_(); return new Promise((res, rej) => { const q = db.transaction("kv").objectStore("kv").get(k); q.onsuccess = () => res(q.result || null); q.onerror = () => rej(q.error); }); }
+async function kvSet(k, v) { const db = await idb_(); return new Promise((res, rej) => { const t = db.transaction("kv", "readwrite"); t.objectStore("kv").put(v, k); t.oncomplete = () => res(); t.onerror = () => rej(t.error); }); }
+async function kvDel(k) { const db = await idb_(); return new Promise(res => { const t = db.transaction("kv", "readwrite"); t.objectStore("kv").delete(k); t.oncomplete = () => res(); t.onerror = () => res(); }); }
+let draftTimer = null;
+function saveDraftSoon() {
+  const d = S.reg; if (!d || d.byAdmin || !d.catId || S.view !== "reg") return;
+  S.draftOffer = null; clearTimeout(draftTimer);
+  draftTimer = setTimeout(() => saveDraftNow(d), 400);
+}
+function saveDraftNow(d) { draftTimer = null; try { const snap = JSON.parse(JSON.stringify(d, (k, v) => k === "preview" ? undefined : v)); kvSet(DRAFT_KEY, { at: new Date().toISOString(), season: S.settings?.season || "", d: snap }).catch(() => { }); } catch (e) { } }
+function flushDraft() { if (draftTimer && S.reg) { clearTimeout(draftTimer); saveDraftNow(S.reg); } }
+window.addEventListener("pagehide", flushDraft); document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushDraft(); });
+function clearDraft() { clearTimeout(draftTimer); S.draftOffer = null; kvDel(DRAFT_KEY).catch(() => { }); }
+function reviveDraft(d) {
+  const fix = f => { if (f && f.b64 && !f.preview && String(f.mime || "").startsWith("image/")) f.preview = `data:${f.mime};base64,${f.b64}`; };
+  [d.primary, d.spouse, ...(d.extras || []), ...(d.soldiers || [])].forEach(p => { if (p) { fix(p.photo); fix(p.hoger); } });
+  if (d.docs) { fix(d.docs.sefach); fix(d.docs.cat); }
+  return d;
+}
+function draftOfferBox(dr) {
+  const p = dr.d.primary || {}, who = [p.first, p.last].filter(Boolean).join(" ");
+  return `<div class="notice info"><b>יש רישום שהתחלתם ולא סיימתם</b>${who ? ` על שם ${esc(who)}` : ""}, מ-${esc(fmtDate(dr.at))}. אפשר להמשיך מאיפה שעצרתם, עם כל הפרטים והתמונות שכבר הוזנו.
+    <div class="row" style="margin-top:8px"><button type="button" class="btn sm" id="draftResume">המשך מאיפה שעצרתי</button><button type="button" class="btn ghost sm" id="draftDrop">התחלת רישום חדש</button></div></div>`;
+}
+function missingUploads(d) {
+  const plan = planById(d.planId), cat = catById(d.catId); if (d.byAdmin || !plan || isCard(plan)) return [];
+  const out = [], nm = p => [p.first, p.last].filter(Boolean).join(" ") || "בן משפחה";
+  if (!d.primary.photo) out.push(`תמונה של ${nm(d.primary)}`);
+  if (plan.adults === 2 && !d.spouse.photo) out.push(`תמונה של ${nm(d.spouse)}`);
+  d.extras.forEach(c => { if (!c.photo) out.push(`תמונה של ${nm(c)}`); });
+  d.soldiers.forEach(c => { if (!c.photo) out.push(`תמונה של ${nm(c)}`); if (!c.hoger) out.push(`צילום תעודת חוגר של ${nm(c)}`); });
+  if (cat && cat.docRequired && !d.docs.cat) out.push(cat.docLabel || "המסמך הנדרש");
+  if (needsSefach(d, plan) && S.settings.requireSefach !== false && !d.docs.sefach) out.push("ספח תעודת הזהות");
+  return out;
+}
 function bindStep(d, host) {
   $$("[data-cat]", host).forEach(b => b.onclick = () => { if (d.catId !== b.dataset.cat) { d.planId = null; d.docs.cat = null; } d.catId = b.dataset.cat;
     const ps = plansForCat(catById(d.catId)); if (ps.length === 1) d.planId = ps[0].id; d.step++; rerenderReg(host); });
   $$("[data-plan]", host).forEach(b => b.onclick = () => { d.planId = b.dataset.plan; d.step++; rerenderReg(host); });
   $$("[data-age]", host).forEach(inp => inp.oninput = () => { const a = ageFrom(inp.value); const t = $("#age" + inp.dataset.age); if (t) t.textContent = a !== null && a >= 0 ? `גיל ${a}` : ""; });
+  if (!d.byAdmin) { host.oninput = host.onchange = () => { if (S.reg !== d || !host.querySelector("#stepBody")) return; collect(d); saveDraftSoon(); }; }
+  const dres = $("#draftResume", host); if (dres) dres.onclick = () => { const dr = S.draftOffer; S.draftOffer = null; if (!dr) return; S.reg = reviveDraft(dr.d); rerenderReg(host); toast("המשכנו מאיפה שעצרתם."); };
+  const ddrop = $("#draftDrop", host); if (ddrop) ddrop.onclick = () => { clearDraft(); rerenderReg(host); };
   const nx = $("#next", host); if (nx) nx.onclick = async () => { collect(d);
     if (prevCheckOn(d)) { nx.disabled = true; let go = false; try { go = await prevCheck(d, host); } finally { nx.disabled = false; } if (!go) return; }
     if (validate(d)) { d.step++; rerenderReg(host); } };
@@ -794,7 +834,7 @@ function bindStep(d, host) {
     rerenderReg(host);
   };
   $$("select[id$='_rel']", host).forEach(s => s.onchange = () => { const g = $("#" + s.id.replace("_rel", "_gender"), host); if (g) g.closest("label").style.display = s.value === "סבא" || s.value === "סבתא" ? "none" : ""; });
-  const sf = $("#submitFree", host); if (sf) sf.onclick = async () => { if (!d.agree) return markErr([], "יש לסמן שקראת את תקנון הבריכה ושאת/ה מתחייב/ת לעמוד בו."); sf.disabled = true; sf.textContent = "שולח… (עד דקה, אל תסגרו את הדף)"; await submitRegistration(d, null, $("#website") ? $("#website").value : ""); };
+  const sf = $("#submitFree", host); if (sf) sf.onclick = async () => { if (missingUploads(d).length) return markErr([], "יש להשלים את התמונות והמסמכים החסרים לפני השליחה."); if (!d.agree) return markErr([], "יש לסמן שקראת את תקנון הבריכה ושאת/ה מתחייב/ת לעמוד בו."); sf.disabled = true; sf.textContent = "שולח… (עד דקה, אל תסגרו את הדף)"; await submitRegistration(d, null, $("#website") ? $("#website").value : ""); };
   const sd = $("#saveDesk", host); if (sd) sd.onclick = async () => {
     const plan = planById(d.planId), cat = catById(d.catId), price = priceFor(plan, cat);
     let pay = null;
@@ -822,7 +862,7 @@ const blobToB64 = b => new Promise((res, rej) => { const fr = new FileReader(); 
 function photoBox(key, p, req) {
   return `<div class="upload ${p.photo ? "has" : ""}" id="box_${key}" style="margin-top:10px">
     <label class="f"><span class="${req ? "req" : ""}">תמונה על רקע לבן</span><input type="file" data-photo="${key}" accept="${ACCEPT_IMG}"></label>
-    <div class="small muted">תמונת פנים ברורה על רקע לבן. אפשר לצלם בטלפון.</div>
+    <div class="small muted">תמונת פנים ברורה על רקע לבן. אפשר לצלם בטלפון.${req && !p.photo ? " אין תמונה כרגע? אפשר להמשיך ולהעלות אותה אחר כך. הרישום יישלח רק אחרי שכל התמונות יועלו." : ""}</div>
     <div class="small" id="st_${key}">${p.photo ? `✓ ${p.photo.keep ? "התמונה מהרישום הקודם נשמרת (אפשר להעלות אחרת)" : "התמונה נקלטה"}${p.photo.preview ? `<br><img src="${p.photo.preview}" alt="" style="max-height:110px;margin-top:6px;border-radius:4px">` : ""}` : ""}</div></div>`;
 }
 const photoOwner = key => key === "ph_p" ? S.reg.primary : key === "ph_s" ? S.reg.spouse : key.startsWith("ph_sol") ? S.reg.soldiers[Number(key.slice(6))] : S.reg.extras[Number(key.slice(4))];
@@ -835,7 +875,7 @@ async function handlePhoto(key, file) {
     if (!(blob.type || file.type || "").startsWith("image/")) { st.textContent = "אפשר להעלות רק תמונה."; return; }
     blob = await shrinkImage(blob, 900);
     const info = { name: file.name, mime: blob.type || file.type, b64: await blobToB64(blob), size: blob.size, preview: URL.createObjectURL(blob) };
-    photoOwner(key).photo = info;
+    photoOwner(key).photo = info; saveDraftSoon();
     st.innerHTML = `✓ התמונה נקלטה<br><img src="${info.preview}" alt="" style="max-height:110px;margin-top:6px;border-radius:4px">`; $("#box_" + key).classList.add("has");
   } catch (e) { st.textContent = "קליטת התמונה נכשלה. נסו לצלם שוב או להעלות JPG."; }
 }
@@ -849,7 +889,7 @@ async function handleUpload(kind, file) {
     blob = await shrinkImage(blob);
     if (blob.size > 9 * 1024 * 1024) { st.textContent = "הקובץ גדול מדי גם אחרי כיווץ. נסו צילום ברזולוציה נמוכה יותר."; return; }
     const info = { name: file.name, mime: blob.type || file.type, b64: await blobToB64(blob), size: blob.size, preview: URL.createObjectURL(blob) };
-    if (kind.startsWith("sol")) S.reg.soldiers[Number(kind.slice(3))].hoger = info; else S.reg.docs[kind] = info;
+    if (kind.startsWith("sol")) S.reg.soldiers[Number(kind.slice(3))].hoger = info; else S.reg.docs[kind] = info; saveDraftSoon();
     st.innerHTML = `✓ הקובץ נקלט (${esc(file.name)})${info.mime.startsWith("image/") ? `<br><img src="${info.preview}" alt="" style="max-height:120px;margin-top:6px;border-radius:4px">` : ""}`; $("#box_" + kind).classList.add("has");
   } catch (e) { st.textContent = "קליטת הקובץ נכשלה. נסו לצלם שוב או להעלות JPG/PDF."; }
 }
@@ -909,7 +949,7 @@ function doneScreen(d, rec, receipt) {
     ${receipt ? `<div class="row" style="margin-top:12px"><button class="btn" data-preview="${receipt.no}">קבלה ${receipt.no} · תצוגה מקדימה והדפסה</button></div>` : ""}
     ${rec.status === "pending_payment" && rec.onlinePay && rec.payToken ? payNowBox(rec.memberId, rec.payToken) : ""}
     <div class="row" style="margin-top:16px"><button class="btn ${rec.onlinePay && rec.status === "pending_payment" ? "ghost" : ""}" id="again">${d.byAdmin ? "רישום נוסף בקופה" : "רישום משפחה נוספת"}</button></div></div>`;
-  S.reg = null;
+  S.reg = null; if (!d.byAdmin) clearDraft();
   if (d.byAdmin) { const h = $("#deskHost"); h.innerHTML = html; bindDone(h, true); }
   else { S.regDone = html; const h = $("#app"); h.innerHTML = html; bindDone(h); }
   navRecord();
