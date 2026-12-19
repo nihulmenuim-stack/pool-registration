@@ -194,7 +194,7 @@ body:not(.mode-admin) #goAdmin{display:none}
   <div class="lanes" aria-hidden="true"></div>
 </header>
 <main id="app"><div class="card narrow"><p class="muted">טוען את המערכת…</p></div></main>
-<div class="local-note">בריכת כפר האורנים · רישום מנויים · גרסה 0.22</div>
+<div class="local-note">בריכת כפר האורנים · רישום מנויים · גרסה 0.23</div>
 <div id="modalRoot"></div>
 <script>
 "use strict";
@@ -202,7 +202,7 @@ body:not(.mode-admin) #goAdmin{display:none}
    בריכת כפר האורנים – מערכת רישום מנויים (גרסה מקוונת)
    הדף רץ כאפליקציית אינטרנט של Google Apps Script. הנתונים נשמרים בגוגל שיטס ובגוגל דרייב.
    ===================================================================== */
-const APP_VERSION = "0.22";
+const APP_VERSION = "0.23";
 
 /* ============ server calls ============ */
 const PUBLIC_ACTIONS = { api_public: "public", api_register: "register", api_payStart: "payStart", api_shLookup: "shLookup", api_shVerify: "shVerify", api_regFind: "regFind" };
@@ -441,6 +441,10 @@ const shNormC = s => String(s || "").trim().replace(/\s+/g, " ");
 function stepSh(d) {
   const s = d.sh || (d.sh = { first: "", last: "", street: "" });
   if (s.data) return `<h2>מילוי אוטומטי לבעלי זכות למנוי מייסד</h2><div class="notice info">✓ אומת. מצאנו ברשימת בעלי הזכות למנוי מייסד את המשפחה של ${esc(s.data.first)} ${esc(s.data.last)}${s.data.kids.length ? ` (${s.data.kids.length} ילדים)` : ""}. בשלבים הבאים נמלא את הפרטים מהרשימה, ובכל שלב תתבקשו לבדוק שהם מעודכנים ולתקן מה שצריך.</div><div class="fieldnote" id="err"></div>`;
+  if (s.suggest && s.suggest.length) return `<h2>מילוי אוטומטי לבעלי זכות למנוי מייסד</h2><p class="muted">לא מצאנו בדיוק את השם שהקלדתם, אבל ${s.suggest.length > 1 ? "מצאנו שמות דומים" : "מצאנו שם דומה"} ברשימת בעלי הזכות למנוי מייסד:</p>
+    ${s.suggest.map((x, i) => `<div class="notice info" style="margin:8px 0">האם ${x.who === "her" ? "את" : "אתה"} <b>${esc(s.first)} ${esc(s.last)}</b>, ${x.who === "her" ? "שרשומה" : "שרשום"} אצלנו בשם <b>${esc(x.first)} ${esc(x.last)}</b>${x.spouse ? `, ${x.who === "her" ? "בת הזוג" : "בן הזוג"} של ${esc(x.spouse)}` : ""}, ${x.street ? `ברחוב ${esc(x.street)} ` : ""}בכפר האורנים?
+      <div class="row" style="margin-top:8px"><button type="button" class="btn sm" data-shpick="${i}">כן, זה אני</button></div></div>`).join("")}
+    <div class="row"><button type="button" class="btn ghost" id="shNone">${s.suggest.length > 1 ? "אף אחד מאלה" : "לא, זה לא אני"}</button><button type="button" class="btn ghost" id="shSkip">דילוג – אמלא בעצמי</button></div><div class="fieldnote" id="err">${esc(s.msg || "")}</div>`;
   if (s.token) return `<h2>אימות</h2><p class="muted">מצאנו אתכם ברשימה. כדי להגן על פרטי המשפחה, הקלידו את כתובת המייל שרשומה אצלנו${s.hints && s.hints.length ? ` (${s.hints.map(esc).join(" או ")})` : ""}.</p>
     <div class="grid"><label class="f"><span class="req">כתובת מייל</span><input type="email" id="sh_email" value="${esc(s.email || "")}"></label></div>
     <div class="row"><button type="button" class="btn" id="shVerify">אימות ומילוי הפרטים</button><button type="button" class="btn ghost" id="shSkip">דילוג – אמלא בעצמי</button></div><div class="fieldnote" id="err">${esc(s.msg || "")}</div>`;
@@ -813,6 +817,10 @@ function bindStep(d, host) {
   const ag = $("#agree", host); if (ag) ag.onchange = () => { d.agree = ag.checked; };
   $$("[id^='shOk_']", host).forEach(c => c.onchange = () => { d.sh.ok = d.sh.ok || {}; d.sh.ok[c.id.slice(5)] = c.checked; });
   const shs = $("#shSkip", host); if (shs) shs.onclick = () => { d.step++; rerenderReg(host); };
+  $$("[data-shpick]", host).forEach(b => b.onclick = () => { const s = d.sh, x = s.suggest[Number(b.dataset.shpick)]; s.suggest = null;
+    if (!x.token) s.msg = "מצאנו אתכם ברשימה, אבל לא רשום אצלנו מייל לאימות. המשיכו ומלאו את הפרטים בעצמכם."; else { s.token = x.token; s.hints = x.hints; s.msg = ""; }
+    rerenderReg(host); });
+  const shn = $("#shNone", host); if (shn) shn.onclick = () => { d.sh.suggest = null; d.sh.msg = "לא מצאנו את השם הזה ברשימה. בדקו את האיות, או המשיכו ומלאו את הפרטים בעצמכם."; rerenderReg(host); };
   const shf = $("#shFind", host); if (shf) shf.onclick = async () => {
     const s = d.sh; s.first = val("sh_first"); s.last = val("sh_last"); s.street = val("sh_street"); s.msg = "";
     if (!s.first || !s.last || !s.street) return markErr([], "יש למלא שם פרטי, שם משפחה ורחוב.");
@@ -820,6 +828,7 @@ function bindStep(d, host) {
     try {
       const r = await call("api_shLookup", s.first, s.last, s.street);
       if (r.found && r.token) { s.token = r.token; s.hints = r.hints; }
+      else if (r.suggest && r.suggest.length) s.suggest = r.suggest;
       else s.msg = r.noEmail ? "מצאנו אתכם ברשימה, אבל לא רשום אצלנו מייל לאימות. המשיכו ומלאו את הפרטים בעצמכם." : r.many ? "נמצאה יותר מהתאמה אחת. המשיכו ומלאו את הפרטים בעצמכם." : "לא מצאנו את השם הזה ברשימה. בדקו את האיות, או המשיכו ומלאו את הפרטים בעצמכם.";
     } catch (e) { s.msg = errMsg(e); }
     rerenderReg(host);
