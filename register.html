@@ -194,7 +194,7 @@ body:not(.mode-admin) #goAdmin{display:none}
   <div class="lanes" aria-hidden="true"></div>
 </header>
 <main id="app"><div class="card narrow"><p class="muted">טוען את המערכת…</p></div></main>
-<div class="local-note">בריכת כפר האורנים · רישום מנויים · גרסה 0.23</div>
+<div class="local-note">בריכת כפר האורנים · רישום מנויים · גרסה 0.24</div>
 <div id="modalRoot"></div>
 <script>
 "use strict";
@@ -202,7 +202,7 @@ body:not(.mode-admin) #goAdmin{display:none}
    בריכת כפר האורנים – מערכת רישום מנויים (גרסה מקוונת)
    הדף רץ כאפליקציית אינטרנט של Google Apps Script. הנתונים נשמרים בגוגל שיטס ובגוגל דרייב.
    ===================================================================== */
-const APP_VERSION = "0.23";
+const APP_VERSION = "0.24";
 
 /* ============ server calls ============ */
 const PUBLIC_ACTIONS = { api_public: "public", api_register: "register", api_payStart: "payStart", api_shLookup: "shLookup", api_shVerify: "shVerify", api_regFind: "regFind" };
@@ -561,7 +561,7 @@ function renderReg(container) {
     ${!d.byAdmin && d.catId ? `<p class="small muted" style="margin:-4px 0 10px">הפרטים שמילאתם נשמרים אוטומטית במכשיר הזה. אם הרישום נקטע, פתחו שוב את הקישור באותו מכשיר ובאותו דפדפן, והמערכת תציע להמשיך מאיפה שעצרתם.</p>` : ""}
     ${d.editOf && ["פרטים אישיים", "בני משפחה", "מסמכים", "סיכום"].includes(key) ? `<div class="notice info">אתם מעדכנים את הרישום הקודם שלכם${d.editOf.at ? ` מ-${esc(fmtDate(d.editOf.at))}` : ""}${d.editOf.planName ? ` (${esc(d.editOf.planName)})` : ""}. מה שתשלחו יחליף אותו, ולא ייפתח מנוי נוסף.${d.editOf.paid ? " הרישום הקודם כבר שולם, ולכן העדכון יישלח לאישור המזכירות. לטיפול בהפרש בתשלום, אם יש, התקשרו לקבלה בבריכה." : ""}${d.editOf.byName && key === "פרטים אישיים" ? `<div class="row" style="margin-top:8px"><button type="button" class="btn ghost sm" id="editNotMe">זה לא הרישום שלי, אני רישום חדש</button></div>` : ""}</div>` : ""}
     <div id="stepBody">${body}</div>
-    <div class="nav"><button class="btn ghost" id="back" ${d.step === 0 ? "disabled" : ""}>הקודם</button>
+    <div class="nav"><button class="btn ghost" id="back" ${d.step === 0 ? "disabled" : ""}>${key === "סיכום" && missingUploads(d).length ? "חזרה להשלמת הפרטים" : "הקודם"}</button>
       ${key === "סיכום" ? "" : `<button class="btn" id="next">המשך</button>`}</div></div>`;
   bindStep(d, host);
 }
@@ -689,7 +689,7 @@ function stepSummary(d) {
   } else action = `<input type="text" id="website" tabindex="-1" autocomplete="off" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip-path:inset(50%);pointer-events:none;inset-inline-start:0" aria-hidden="true"><button class="btn" id="submitFree">${d.editOf && d.editOf.paid ? "שליחת העדכון לאישור המזכירות" : `שליחת הרישום${cat.approval ? " לאישור" : ""}`}</button>`;
   const miss = missingUploads(d);
   if (miss.length) action = action.replace('<button class="btn" id="submitFree">', '<button class="btn" id="submitFree" disabled>');
-  return `<h2>סיכום הרישום</h2>${miss.length ? `<div class="notice warn"><b>הרישום עוד לא נשלח.</b> כדי לשלוח אותו צריך להשלים:<ul style="margin:6px 0">${miss.map(m => `<li>${esc(m)}</li>`).join("")}</ul>חזרו לשלב המתאים בכפתור "הקודם" והעלו את מה שחסר. כל מה שמילאתם נשמר במכשיר הזה, ואפשר גם לסגור ולהשלים מאוחר יותר מאותו מכשיר.</div>` : ""}${summaryRows(d)}
+  return `<h2>סיכום הרישום</h2>${miss.length ? `<div class="notice warn"><b>הרישום עוד לא נשלח.</b> כדי לשלוח אותו צריך להשלים:<ul style="margin:6px 0">${miss.map((m, i) => `<li style="margin:4px 0">${esc(m.text)} <button type="button" class="btn ghost sm" data-fix="${i}">להשלמה</button></li>`).join("")}</ul>לחיצה על "להשלמה" או על "חזרה להשלמת הפרטים" מובילה ישר למקום שצריך להשלים. כל מה שמילאתם נשמר במכשיר הזה, ואפשר גם לסגור ולהשלים מאוחר יותר מאותו מכשיר.</div>` : ""}${summaryRows(d)}
   <div class="spread" style="margin-top:14px"><span class="muted">לתשלום</span><span class="total">${ils(price)}</span></div>
   ${cat.approval ? `<div class="notice info">מנוי "${esc(cat.name)}" נכנס לתוקף אחרי שהמזכירות מאמתת את המסמך (${esc(cat.docLabel || "")}).</div>` : ""}
   ${S.settings.rulesText ? `<h3 style="margin-top:18px">תקנון הבריכה</h3><div class="rules" tabindex="0">${esc(S.settings.rulesText)}</div>` : ""}
@@ -771,14 +771,19 @@ function draftOfferBox(dr) {
 }
 function missingUploads(d) {
   const plan = planById(d.planId), cat = catById(d.catId); if (d.byAdmin || !plan || isCard(plan)) return [];
-  const out = [], nm = p => [p.first, p.last].filter(Boolean).join(" ") || "בן משפחה";
-  if (!d.primary.photo) out.push(`תמונה של ${nm(d.primary)}`);
-  if (plan.adults === 2 && !d.spouse.photo) out.push(`תמונה של ${nm(d.spouse)}`);
-  d.extras.forEach(c => { if (!c.photo) out.push(`תמונה של ${nm(c)}`); });
-  d.soldiers.forEach(c => { if (!c.photo) out.push(`תמונה של ${nm(c)}`); if (!c.hoger) out.push(`צילום תעודת חוגר של ${nm(c)}`); });
-  if (cat && cat.docRequired && !d.docs.cat) out.push(cat.docLabel || "המסמך הנדרש");
-  if (needsSefach(d, plan) && S.settings.requireSefach !== false && !d.docs.sefach) out.push("ספח תעודת הזהות");
+  const out = [], nm = p => [p.first, p.last].filter(Boolean).join(" ") || "בן משפחה", add = (text, step, box) => out.push({ text, step, box });
+  if (!d.primary.photo) add(`תמונה של ${nm(d.primary)}`, "פרטים אישיים", "box_ph_p");
+  if (plan.adults === 2 && !d.spouse.photo) add(`תמונה של ${nm(d.spouse)}`, "פרטים אישיים", "box_ph_s");
+  d.extras.forEach((c, i) => { if (!c.photo) add(`תמונה של ${nm(c)}`, "בני משפחה", "box_ph_x" + i); });
+  d.soldiers.forEach((c, i) => { if (!c.photo) add(`תמונה של ${nm(c)}`, "בני משפחה", "box_ph_sol" + i); if (!c.hoger) add(`צילום תעודת חוגר של ${nm(c)}`, "בני משפחה", "box_sol" + i); });
+  if (cat && cat.docRequired && !d.docs.cat) add(cat.docLabel || "המסמך הנדרש", "מסמכים", "box_cat");
+  if (needsSefach(d, plan) && S.settings.requireSefach !== false && !d.docs.sefach) add("ספח תעודת הזהות", "מסמכים", "box_sefach");
   return out;
+}
+function goToMissing(d, host, item) {
+  const i = regSteps(d).indexOf(item.step); if (i < 0) return;
+  d.step = i; rerenderReg(host);
+  setTimeout(() => { const el = $("#" + item.box); if (!el) return; el.scrollIntoView({ block: "center", behavior: "smooth" }); el.style.outline = "3px solid #d97706"; el.style.outlineOffset = "4px"; el.style.borderRadius = "8px"; }, 60);
 }
 function bindStep(d, host) {
   $$("[data-cat]", host).forEach(b => b.onclick = () => { if (d.catId !== b.dataset.cat) { d.planId = null; d.docs.cat = null; } d.catId = b.dataset.cat;
@@ -786,7 +791,7 @@ function bindStep(d, host) {
   $$("[data-plan]", host).forEach(b => b.onclick = () => { d.planId = b.dataset.plan; d.step++; rerenderReg(host); });
   $$("[data-age]", host).forEach(inp => inp.oninput = () => { const a = ageFrom(inp.value); const t = $("#age" + inp.dataset.age); if (t) t.textContent = a !== null && a >= 0 ? `גיל ${a}` : ""; });
   if (!d.byAdmin) { host.oninput = host.onchange = () => { if (S.reg !== d || !host.querySelector("#stepBody")) return; collect(d); saveDraftSoon(); }; }
-  const dres = $("#draftResume", host); if (dres) dres.onclick = () => { const dr = S.draftOffer; S.draftOffer = null; if (!dr) return; S.reg = reviveDraft(dr.d); rerenderReg(host); toast("המשכנו מאיפה שעצרתם."); };
+  const dres = $("#draftResume", host); if (dres) dres.onclick = () => { const dr = S.draftOffer; S.draftOffer = null; if (!dr) return; S.reg = reviveDraft(dr.d); const st = regSteps(S.reg), miss = missingUploads(S.reg).filter(m => st.indexOf(m.step) <= S.reg.step); if (miss.length) { goToMissing(S.reg, host, miss[0]); toast("המשכנו מהמקום שצריך להשלים."); } else { rerenderReg(host); toast("המשכנו מאיפה שעצרתם."); } };
   const ddrop = $("#draftDrop", host); if (ddrop) ddrop.onclick = () => { clearDraft(); rerenderReg(host); };
   const nx = $("#next", host); if (nx) nx.onclick = async () => { collect(d);
     if (prevCheckOn(d)) { nx.disabled = true; let go = false; try { go = await prevCheck(d, host); } finally { nx.disabled = false; } if (!go) return; }
@@ -806,7 +811,8 @@ function bindStep(d, host) {
     Object.assign(nd.primary, { first: p.first, last: p.last }); nd.prevIgnoreRef = d.editOf.id; if (nd.sh) nd.sh.appliedPlan = null;
     S.reg = nd; rerenderReg(host); toast("בסדר, ממשיכים ברישום חדש. מלאו את הפרטים."); };
   const pn = $("#prevNotMe", host); if (pn) pn.onclick = () => { collect(d); d.prevIgnore = prevKeyOf(d); d.prevIgnoreRef = d.prev && d.prev.ref; d.prev = null; rerenderReg(host); toast("בסדר, ממשיכים ברישום חדש."); };
-  $("#back", host).onclick = () => { collect(d); d.step = Math.max(0, d.step - 1); rerenderReg(host); };
+  $("#back", host).onclick = () => { collect(d); const miss = stepKey(d) === "סיכום" ? missingUploads(d) : []; if (miss.length) return goToMissing(d, host, miss[0]); d.step = Math.max(0, d.step - 1); rerenderReg(host); };
+  $$("[data-fix]", host).forEach(b => b.onclick = () => { collect(d); const m = missingUploads(d)[Number(b.dataset.fix)]; if (m) goToMissing(d, host, m); });
   ["sefach", "cat"].forEach(k => { const f = $("#file_" + k, host); if (f) f.onchange = () => handleUpload(k, f.files[0]); });
   $$("[data-solfile]", host).forEach(f => f.onchange = () => handleUpload("sol" + f.dataset.solfile, f.files[0]));
   $$("[data-photo]", host).forEach(f => f.onchange = () => handlePhoto(f.dataset.photo, f.files[0]));
