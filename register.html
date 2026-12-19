@@ -194,7 +194,7 @@ body:not(.mode-admin) #goAdmin{display:none}
   <div class="lanes" aria-hidden="true"></div>
 </header>
 <main id="app"><div class="card narrow"><p class="muted">טוען את המערכת…</p></div></main>
-<div class="local-note">בריכת כפר האורנים · רישום מנויים · גרסה 0.24</div>
+<div class="local-note">בריכת כפר האורנים · רישום מנויים · גרסה 0.25</div>
 <div id="modalRoot"></div>
 <script>
 "use strict";
@@ -202,7 +202,7 @@ body:not(.mode-admin) #goAdmin{display:none}
    בריכת כפר האורנים – מערכת רישום מנויים (גרסה מקוונת)
    הדף רץ כאפליקציית אינטרנט של Google Apps Script. הנתונים נשמרים בגוגל שיטס ובגוגל דרייב.
    ===================================================================== */
-const APP_VERSION = "0.24";
+const APP_VERSION = "0.25";
 
 /* ============ server calls ============ */
 const PUBLIC_ACTIONS = { api_public: "public", api_register: "register", api_payStart: "payStart", api_shLookup: "shLookup", api_shVerify: "shVerify", api_regFind: "regFind" };
@@ -228,7 +228,7 @@ async function refreshAll(rerender = true) {
   const d = await adminCall("api_all");
   S.settings = d.settings; S.admins = d.admins; S.members = d.members; S.receipts = d.receipts; S.links = d.links;
   S.admin = { id: d.me, name: (d.admins.find(a => a.id === d.me) || {}).name || "" };
-  S.onlinePayAdmin = !!d.onlinePay; S.backupAt = d.backupAt; S.backupInfo = d.backupInfo || null; S.accessExportAt = d.accessExportAt || null; S.accessFolder = d.accessFolder || null;
+  S.onlinePayAdmin = !!d.onlinePay; S.payModeAdmin = d.payMode || (d.onlinePay ? "verifone" : ""); S.backupAt = d.backupAt; S.backupInfo = d.backupInfo || null; S.accessExportAt = d.accessExportAt || null; S.accessFolder = d.accessFolder || null;
   S.lastSync = Date.now();
   if (rerender && S.view === "admin") renderAdminBody();
   return d;
@@ -348,7 +348,7 @@ window.addEventListener("unhandledrejection", e => showBootError(errMsg(e.reason
 async function boot() {
   S.mode = await pageMode(); S.view = S.mode;
   document.body.classList.toggle("mode-admin", S.mode === "admin");
-  try { const p = await call("api_public"); S.settings = p.settings; S.hasAdmins = p.hasAdmins; S.links = { url: p.url }; S.onlinePay = !!p.onlinePay; S.shOn = !!p.shOn; }
+  try { const p = await call("api_public"); S.settings = p.settings; S.hasAdmins = p.hasAdmins; S.links = { url: p.url }; S.onlinePay = !!p.onlinePay; S.payMode = p.payMode || (p.onlinePay ? "verifone" : ""); S.payNote = p.payNote || ""; S.shOn = !!p.shOn; }
   catch (e) { $("#app").innerHTML = `<div class="card narrow"><h2>המערכת לא זמינה כרגע</h2><p>${esc(errMsg(e))}</p><p class="muted">נסו לרענן את הדף בעוד כמה דקות.</p></div>`; return; }
   if (window.__PAYRESULT__ && S.mode === "reg") { S.ready = true; updateHeader(); renderPayResult(window.__PAYRESULT__); return; }
   if (S.mode === "admin") { S.token = ss("poolTok"); if (S.token) { try { await refreshAll(false); } catch (e) { S.token = null; } } }
@@ -944,7 +944,7 @@ async function submitRegistration(d, pay, honeypot) {
     } else {
       const p = draftPayload(d); p.website = honeypot || "";
       const r = await call("api_register", p);
-      doneScreen(d, { updated: !!r.updated, pendingApproval: !!r.pendingApproval, oldPrice: r.oldPrice, paidAmount: r.paid, primary: d.primary, status: r.status, source: "self", catId: d.catId, kind: planById(d.planId)?.kind || "", soldiers: isCard(planById(d.planId)) ? [] : d.soldiers, price: r.price, payInstructions: r.payInstructions, memberId: r.id, payToken: r.payToken, onlinePay: r.onlinePay }, null);
+      doneScreen(d, { updated: !!r.updated, pendingApproval: !!r.pendingApproval, oldPrice: r.oldPrice, paidAmount: r.paid, primary: d.primary, status: r.status, source: "self", catId: d.catId, kind: planById(d.planId)?.kind || "", soldiers: isCard(planById(d.planId)) ? [] : d.soldiers, price: r.price, payInstructions: r.payInstructions, memberId: r.id, payToken: r.payToken, onlinePay: r.onlinePay, payMode: r.payMode || (r.onlinePay ? "verifone" : ""), payNote: r.payNote || "" }, null);
     }
   } catch (e) {
     if (errEl()) errEl().textContent = errMsg(e);
@@ -955,6 +955,7 @@ function doneScreen(d, rec, receipt) {
   const pending = rec.status === "pending_approval" || rec.status === "paid_pending";
   const msg = rec.pendingApproval ? `העדכון לרישום שלכם נקלט, אבל הוא עוד לא בתוקף. <b>התקשרו לקבלה בבריכה</b> כדי לטפל בתשלום${Number(rec.price) !== Number(rec.paidAmount) ? ` (שילמתם ${ils(rec.paidAmount)}, והמנוי המעודכן עולה ${ils(rec.price)})` : ""}. אחרי שהמזכירות תאשר את העדכון הוא ייכנס לתוקף. עד אז הרישום הקודם נשאר כמו שהוא.`
     : rec.source === "desk" ? `הרישום נשמר${rec.status === "pending_payment" ? ". המנוי ממתין לתשלום" : rec.payment?.note ? ` (${esc(rec.payment.note)})` : ""}.`
+    : rec.status === "pending_payment" && rec.onlinePay && rec.payMode === "link" ? `הרישום נקלט. הסכום לתשלום: <b>${ils(rec.price)}</b>. אפשר לשלם עכשיו באשראי בדף התשלום של הבריכה. אחרי התשלום המזכירות תסמן אותו ותעדכן את הרישום.`
     : rec.status === "pending_payment" && rec.onlinePay ? `הרישום נקלט. הסכום לתשלום: <b>${ils(rec.price)}</b>. אפשר לשלם עכשיו באשראי בדף התשלום המאובטח.`
     : rec.status === "pending_payment" ? `הרישום נקלט. הסכום לתשלום: <b>${ils(rec.price)}</b>.<br>${esc(rec.payInstructions || "")}`
     : rec.status === "pending_approval" ? `הרישום נקלט. המזכירות תאמת את המסמך (${esc(catById(rec.catId)?.docLabel || "")}) ותעדכן את המנוי.`
@@ -962,16 +963,16 @@ function doneScreen(d, rec, receipt) {
   const solMsg = rec.soldiers?.length && rec.source !== "desk" ? ` ${rec.soldiers.length === 1 ? "החייל/ת שצורף/ה ייכנס/תיכנס" : "החיילים שצורפו ייכנסו"} למנוי אחרי אימות תעודת החוגר.` : "";
   const html = `<div class="card ${d.byAdmin ? "" : "narrow"}"><div class="notice ${pending ? "warn" : "ok"}"><b>תודה, ${esc(rec.primary.first)}!</b> ${rec.updated && !rec.pendingApproval ? "הרישום הקודם שלכם עודכן, ולא נפתח מנוי נוסף. " : ""}${msg}${solMsg}</div>
     ${receipt ? `<div class="row" style="margin-top:12px"><button class="btn" data-preview="${receipt.no}">קבלה ${receipt.no} · תצוגה מקדימה והדפסה</button></div>` : ""}
-    ${rec.status === "pending_payment" && rec.onlinePay && rec.payToken ? payNowBox(rec.memberId, rec.payToken) : ""}
+    ${rec.status === "pending_payment" && rec.onlinePay && rec.payToken ? payNowBox(rec.memberId, rec.payToken, rec.payMode, rec.price, rec.payNote) : ""}
     <div class="row" style="margin-top:16px"><button class="btn ${rec.onlinePay && rec.status === "pending_payment" ? "ghost" : ""}" id="again">${d.byAdmin ? "רישום נוסף בקופה" : "רישום משפחה נוספת"}</button></div></div>`;
   S.reg = null; if (!d.byAdmin) clearDraft();
   if (d.byAdmin) { const h = $("#deskHost"); h.innerHTML = html; bindDone(h, true); }
   else { S.regDone = html; const h = $("#app"); h.innerHTML = html; bindDone(h); }
   navRecord();
 }
-function payNowBox(memberId, payToken) {
+function payNowBox(memberId, payToken, mode, price, note) {
   return `<div class="pay" id="payBox" data-m="${esc(memberId)}" data-t="${esc(payToken)}" style="margin-top:12px">
-    <div class="gw">התשלום מתבצע בדף המאובטח של חברת הסליקה (וריפון). פרטי הכרטיס לא עוברים דרך האתר שלנו.</div>
+    <div class="gw">${mode === "link" ? `התשלום מתבצע בדף התשלום של חברת הסליקה, ופרטי הכרטיס לא עוברים דרך האתר שלנו. בדף התשלום הקלידו את הסכום <b>${ils(price)}</b> ואת שם בעל/ת המנוי.${note ? " " + esc(note) : ""}` : "התשלום מתבצע בדף המאובטח של חברת הסליקה. פרטי הכרטיס לא עוברים דרך האתר שלנו."}</div>
     <div class="row"><button class="btn" id="payNow">תשלום באשראי עכשיו</button><span class="small muted">אפשר גם לשלם מאוחר יותר במזכירות.</span></div>
     <div class="fieldnote" id="payErr"></div></div>`;
 }
@@ -979,7 +980,7 @@ function bindPayNow(host) {
   const b = $("#payNow", host); if (!b) return;
   b.onclick = async () => { const box = $("#payBox", host); b.disabled = true; b.textContent = "מכין דף תשלום…";
     try { const r = await call("api_payStart", box.dataset.m, box.dataset.t);
-      box.querySelector(".row").innerHTML = `<a class="btn" href="${esc(r.url)}" target="_top" rel="noopener">מעבר לדף התשלום המאובטח ←</a>`; }
+      box.querySelector(".row").innerHTML = r.link ? `<a class="btn" href="${esc(r.url)}" target="_blank" rel="noopener">מעבר לדף התשלום ←</a><span class="small muted">אחרי התשלום המזכירות תעדכן את הרישום.</span>` : `<a class="btn" href="${esc(r.url)}" target="_top" rel="noopener">מעבר לדף התשלום המאובטח ←</a>`; }
     catch (e) { $("#payErr", host).textContent = errMsg(e); b.disabled = false; b.textContent = "תשלום באשראי עכשיו"; } };
 }
 function renderPayResult(p) {
@@ -1326,7 +1327,7 @@ function openMember(id) {
     <p class="small"><b>כתובת:</b> ${esc(`${m.address?.street} ${m.address?.house}, ${m.address?.city} ${m.address?.zip || ""}`)}${m.primary?.email ? ` · <b>דוא"ל:</b> ${esc(m.primary.email)}` : ""}</p>
     <p class="small"><b>תשלום:</b> ${payLabel(m) || "—"}${m.rulesAcceptedAt ? ` · <b>תקנון:</b> אושר ${fmtDate(m.rulesAcceptedAt)}` : ""}</p>
     ${m.shareholder ? `<p class="small"><b>מולא מרשימת בעלי הזכות למנוי מייסד</b> (מס' ${esc(m.shareholder.no)})${m.shareholder.changes && m.shareholder.changes.length ? ` · <b>שינויים מול הרשימה:</b> ${m.shareholder.changes.map(esc).join(" · ")}` : " · ללא שינויים מול הרשימה"}</p>` : ""}
-    ${m.status === "pending_payment" && (can("desk") || can("editMember")) ? `<div class="notice warn"><b>ממתין לתשלום של ${ils(m.price)}.</b> אחרי שהמנוי שילם (במסוף, במזומן או בקישור), רשום כאן את התשלום.<div id="payBox" style="margin-top:8px" class="row"><button class="btn sm" id="mPay">רישום תשלום ידני</button>${S.onlinePayAdmin ? `<button class="btn ghost sm" id="mLink">קישור לתשלום באשראי</button>${m.checkoutId ? `<button class="btn ghost sm" id="mCheck">בדיקת סטטוס תשלום</button>` : ""}` : ""}</div><div id="linkBox"></div></div>` : ""}
+    ${m.status === "pending_payment" && (can("desk") || can("editMember")) ? `<div class="notice warn"><b>ממתין לתשלום של ${ils(m.price)}.</b> אחרי שהמנוי שילם (במסוף, במזומן או בקישור), רשום כאן את התשלום.<div id="payBox" style="margin-top:8px" class="row"><button class="btn sm" id="mPay">רישום תשלום ידני</button>${S.onlinePayAdmin ? `<button class="btn ghost sm" id="mLink">קישור לתשלום באשראי</button>${m.checkoutId && S.payModeAdmin === "verifone" ? `<button class="btn ghost sm" id="mCheck">בדיקת סטטוס תשלום</button>` : ""}` : ""}</div><div id="linkBox"></div></div>` : ""}
     ${m.pendingUpdate ? pendingUpdateBox(m) : ""}
     <h3>מסמכים</h3><div class="docs">${docLink(m.docs?.cat, cat?.docLabel || "מסמך")}${docLink(m.docs?.sefach, "ספח ת\"ז")}${(m.soldiers || []).map(c => docLink(c.hoger, "תעודת חוגר · " + c.first)).join("")}${!m.docs?.cat && !m.docs?.sefach && !(m.soldiers || []).some(c => c.hoger) ? `<span class="muted small">לא הועלו מסמכים</span>` : ""}</div>
     <h3>היסטוריה</h3><ul class="small">${(m.history || []).map(h => `<li>${fmtDate(h.at)} · ${esc(h.action)} · ${esc(adminName(h.by))}</li>`).join("")}</ul>
@@ -1628,7 +1629,7 @@ function sysOpts(host) {
     <label class="f"><span>בדיקת ת"ז וטלפון</span><select id="o_relax"><option value="0" ${st.relaxValidation === false ? "selected" : ""}>פעילה (ספרת ביקורת ופורמט נייד)</option><option value="1" ${st.relaxValidation !== false ? "selected" : ""}>כבויה, למצב בדיקה בלבד</option></select></label>
     <label class="f"><span>סליקה באתר</span><select id="o_pay" disabled><option>עוד לא מחוברת · חיבור לוריפון בשלב הבא</option></select></label></div>
   <label class="f" style="margin-top:10px"><span>הודעה לנרשם שעוד לא שילם (איך משלמים) · מוצגת רק אחרי שליחת הרישום ולא למי ששילם</span><textarea id="o_payinst" rows="2">${esc(st.payInstructions || "")}</textarea></label>
-  ${isSuper() ? `<h3>סליקה באשראי באתר (וריפון)</h3><div id="vfBox" class="small muted">טוען…</div>` : ""}
+  ${isSuper() ? `<h3>סליקה באשראי</h3><div id="payCfg" class="small muted">טוען…</div>` : ""}
   <h3>פרטים בקבלה</h3><div class="grid">
     <label class="f"><span>שם הגוף המנפיק</span><input type="text" id="o_org" value="${esc(st.orgName || "")}"></label>
     <label class="f"><span>מספר עמותה (ע"ר) / כתובת / טלפון</span><input type="text" id="o_orgd" value="${esc(st.orgDetails || "")}" placeholder="ע&quot;ר 58-XXXXXXX · כפר האורנים · 08-XXXXXXX"></label>
@@ -1639,7 +1640,47 @@ function sysOpts(host) {
   $("#saveO").onclick = async () => { await saveSettings({ season: val("o_season"), regOpen: val("o_open") === "1", closedMsg: val("o_closed"), requireSefach: val("o_sefach") === "1",
     issueReceipts: val("o_issue") === "1", payInstructions: val("o_payinst"), soldierEnabled: val("o_sol") === "1", maxSoldiers: Math.max(1, Number(val("o_maxsol")) || 3), relaxValidation: val("o_relax") === "1", receiptStart: Number(val("o_rstart")) || 1001, orgName: val("o_org"), orgDetails: val("o_orgd"), receiptFooter: val("o_foot"), terms: val("o_terms"), rulesText: $("#o_rules").value.trim() }); sysOpts(host); updateHeader(); };
   host.insertAdjacentHTML("beforeend", `<div class="fieldnote" id="err"></div>`);
-  if (isSuper()) loadVfBox();
+  if (isSuper()) loadPayCfg();
+}
+
+async function loadPayCfg(pick) {
+  const box = $("#payCfg"); if (!box) return; let c;
+  try { c = await adminCall("api_payGet"); } catch (e) { box.textContent = errMsg(e); return; }
+  const prov = pick || c.provider, pre = c.presets[prov] || {}, x = c.conf[prov] || {}, has = c.has[prov] || {};
+  const order = ["none", "link", "verifone", "tranzila", "cardcom", "grow", "payplus", "hyp", "pelecard"];
+  const modeTxt = c.mode === "verifone" ? ["ok", "פעיל: חיוב אוטומטי באתר"] : c.mode === "link" ? ["ok", "פעיל: קישור תשלום קבוע"] : ["warn", "לא פעיל: התשלום במזכירות"];
+  const urlVal = u => (x.u && x.u[u[0]]) || u[2], ro = !x.manual;
+  box.className = "";
+  box.innerHTML = `<div class="grid">
+      <label class="f"><span>חברת הסליקה</span><select id="pc_prov">${order.filter(k => c.presets[k]).map(k => `<option value="${k}" ${k === prov ? "selected" : ""}>${esc(c.presets[k].name)}</option>`).join("")}</select></label>
+      <div class="f"><span>מצב נוכחי</span><div><span class="pill ${modeTxt[0]}">${modeTxt[1]}</span>${c.provider !== prov ? ` <span class="small muted">(עוד לא נשמר)</span>` : ""}</div></div></div>
+    <div id="pc_body" style="margin-top:8px">${prov === "verifone" ? `<p class="small muted">חיוב אוטומטי באתר דרך וריפון. ממלאים את הפרטים ושומרים, וזו תהיה חברת הסליקה הפעילה.</p><div id="vfBox" class="small muted">טוען…</div>`
+      : prov === "none" ? `<p class="small muted">הנרשמים לא משלמים באתר. הוראות התשלום שבהגדרות הרישום מוצגות להם אחרי השליחה.</p>`
+      : prov === "link" ? `<p class="small muted">מדביקים את הקישור לדף התשלום שקיבלתם מחברת הסליקה (כל חברה נותנת כזה). אחרי הרישום הנרשם יקבל כפתור לתשלום, ואחרי שהתשלום מגיע אליכם רושמים אותו בכרטיס המנוי ("רישום תשלום ידני").</p>
+        <div class="grid">${(pre.fields || []).map(f => `<label class="f"><span>${esc(f[1])}</span><input type="text" id="pcf_${f[0]}" value="${esc((x.f && x.f[f[0]]) || "")}" placeholder="${esc(f[2] || "")}" ${f[0] === "url" ? 'style="direction:ltr"' : ""}></label>`).join("")}</div>`
+      : `<div class="notice info">חיבור אוטומטי ל${esc(pre.name)}: הפרטים הקבועים של החברה כבר ממולאים, ונשאר למלא רק את פרטי החשבון שתקבלו מהחברה. את החיבור עצמו (יצירת דף תשלום ואישור אוטומטי) נבנה ונבדק מול החברה כשיהיה הסכם ומסוף בדיקה. עד אז אפשר להדביק למטה קישור לדף תשלום קבוע של החברה, והנרשמים ישלמו דרכו.${pre.docs ? ` <a href="${esc(pre.docs)}" target="_blank" rel="noopener">תיעוד החברה</a>` : ""}</div>
+        <h4 style="margin:10px 0 4px">פרטי החשבון</h4>
+        <div class="grid">${(pre.fields || []).map(f => `<label class="f"><span>${esc(f[1])}</span><input type="text" id="pcf_${f[0]}" value="${esc((x.f && x.f[f[0]]) || "")}" placeholder="${esc(f[2] || "")}" style="direction:ltr"></label>`).join("")}
+          ${(pre.secrets || []).map(s => `<label class="f"><span>${esc(s[1])}${has[s[0]] ? " (שמור · להחלפה הקלד חדש)" : ""}</span><input type="password" id="pcs_${s[0]}" autocomplete="new-password" placeholder="${has[s[0]] ? "••••••••" : ""}" style="direction:ltr"></label>`).join("")}</div>
+        <h4 style="margin:10px 0 4px">פרטים קבועים של החברה</h4>
+        <label class="row small"><input type="checkbox" id="pc_manual" ${x.manual ? "checked" : ""}> עריכה ידנית של הכתובות (בדרך כלל לא צריך)</label>
+        ${pre.testUrls ? `<label class="row small"><input type="checkbox" id="pc_test" ${x.test ? "checked" : ""}> סביבת בדיקה (sandbox) במקום הסביבה האמיתית</label>` : ""}
+        <div class="grid">${(pre.urls || []).map(u => `<label class="f"><span>${esc(u[1])}</span><input type="text" id="pcu_${u[0]}" value="${esc(urlVal(u))}" ${ro ? "readonly" : ""} style="direction:ltr${ro ? ";opacity:.7" : ""}"></label>`).join("")}</div>
+        <h4 style="margin:10px 0 4px">בינתיים: קישור לדף תשלום קבוע של החברה (לא חובה)</h4>
+        <div class="grid"><label class="f"><span>קישור לדף התשלום</span><input type="text" id="pc_fb" value="${esc(x.fallbackLink || "")}" placeholder="https:…" style="direction:ltr"></label>
+          <label class="f"><span>הסבר לנרשם (לא חובה)</span><input type="text" id="pc_fbn" value="${esc(x.fallbackNote || "")}"></label></div>`}
+    </div>
+    ${prov !== "verifone" ? `<div class="row" style="margin-top:8px"><button class="btn sm" id="pcSave">שמירת הגדרות הסליקה</button></div>` : `<div class="row" style="margin-top:8px"><button class="btn ghost sm" id="pcSave">בחירת וריפון כחברה הפעילה</button></div>`}
+    <div class="fieldnote" id="pcErr"></div>`;
+  $("#pc_prov").onchange = () => loadPayCfg(val("pc_prov"));
+  const man = $("#pc_manual"); if (man) man.onchange = () => (pre.urls || []).forEach(u => { const i = $("#pcu_" + u[0]); i.readOnly = !man.checked; i.style.opacity = man.checked ? "" : ".7"; if (!man.checked) i.value = u[2]; });
+  const tst = $("#pc_test"); if (tst) tst.onchange = () => { if (man && man.checked) return; (pre.urls || []).forEach(u => { const i = $("#pcu_" + u[0]); i.value = (tst.checked && pre.testUrls[u[0]]) || u[2]; }); };
+  $("#pcSave").onclick = async () => { const b = $("#pcSave"); b.disabled = true;
+    const f = {}, u = {}, sec = {}; (pre.fields || []).forEach(q => f[q[0]] = $("#pcf_" + q[0]) ? $("#pcf_" + q[0]).value : ""); (pre.urls || []).forEach(q => u[q[0]] = $("#pcu_" + q[0]) ? $("#pcu_" + q[0]).value : ""); (pre.secrets || []).forEach(q => sec[q[0]] = $("#pcs_" + q[0]) ? $("#pcs_" + q[0]).value : "");
+    try { await adminCall("api_paySave", { provider: prov, f, u, sec, manual: man ? man.checked : false, test: tst ? tst.checked : false, fallbackLink: $("#pc_fb") ? $("#pc_fb").value : "", fallbackNote: $("#pc_fbn") ? $("#pc_fbn").value : "" });
+      toast("הגדרות הסליקה נשמרו"); await refreshAll(false); loadPayCfg(); }
+    catch (e) { $("#pcErr").textContent = errMsg(e); b.disabled = false; } };
+  if (prov === "verifone") loadVfBox();
 }
 
 async function loadVfBox() {
